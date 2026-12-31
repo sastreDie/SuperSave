@@ -88,7 +88,7 @@
     <string name="weigh_amount">¿Cuánto cuesta?</string>
     <string name="weigh_note">¿Qué es? (opcional)</string>
     <string name="weigh_register">Registrarlo</string>
-    <string name="weigh_fits">¡Sí cabe! Te quedarían %1$s esta semana.</string>
+    <string name="weigh_fits">¡Sí cabe esta semana!</string>
     <string name="weigh_over">Son %1$s más de lo que te queda esta semana.</string>
     <string name="weigh_last_week">Es la última semana del mes, así que lo extra sale de los ahorros de este mes.</string>
     <string name="weigh_savings_dip">Usaría %1$s de tu meta de ahorro.</string>
@@ -183,7 +183,7 @@
     <string name="cost_add_monthly">Agregar gasto mensual</string>
     <string name="cost_add_split">Agregar pagos</string>
     <string name="cost_record_spread">Registrar y repartir</string>
-    <string name="cost_tight">Sí cabe, pero te quedarían %1$s para el resto de la semana.</string>
+    <string name="cost_tight">Sí cabe, pero deja poco para el resto de la semana.</string>
     <string name="cost_how_to_pay">¿Cómo quieres cubrirlo?</string>
     <string name="cost_spread_title">Repartirlo en 30 días</string>
     <string name="cost_spread_detail">Unos %1$s por semana, hasta el %2$s</string>
@@ -201,7 +201,6 @@
     <string name="cost_all_monthly">Con este, tus gastos mensuales suman %1$s al mes.</string>
     <string name="cost_starts_next_month">Empieza el próximo mes, así que este mes queda igual.</string>
     <string name="savings_title">¿Usar tus ahorros?</string>
-    <string name="savings_would_be">Tus ahorros quedarían en</string>
     <string name="savings_now">Ahora tienes %1$s ahorrados.</string>
     <string name="savings_body">Esto es para emergencias de verdad. Lo que paguen tus ahorros no afecta el presupuesto de esta semana.</string>
     <string name="savings_not_enough">Tus ahorros alcanzan para %1$s de %2$s. Los otros %3$s salen de esta semana.</string>

@@ -74,7 +74,7 @@ fun ChangeLabel(
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Box(Modifier.weight(1f).padding(start = 6.dp), contentAlignment = Alignment.CenterEnd) {
+        Box(Modifier.weight(1f).padding(start = 4.dp), contentAlignment = Alignment.CenterEnd) {
             ChangeIndicator(label, cents, change)
         }
     }
@@ -127,7 +127,7 @@ private fun ChangeIndicator(label: String, cents: Long, change: MoneyChange) {
                 }
             },
     ) {
-        Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 5.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (difference < 0) SuperIcons.Down else SuperIcons.Up, null, Modifier.padding(end = 2.dp).size(14.dp))
             val style = MoneyType.body.copy(fontSize = 14.sp, lineHeight = 20.sp, color = colors.text)
             Box(contentAlignment = Alignment.Center) {

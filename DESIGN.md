@@ -409,6 +409,12 @@ the number keeps its own color.
   starts over: that isn't a change, except what last week left over (D41).
 - When savings went down, their block is red for about 3 seconds, then blue again.
 - The breakdowns have no "Left" line anymore: that number is at the top.
+- **Record a cost:** the same three blocks stay above the amount and follow what's typed; the
+  cost is striped in the week's and the month's bar. With very big text they scroll instead.
+  Month gets an outline when the cost is spread, monthly or split, and savings when they pay.
+  A normal cost outlines nothing.
+- The savings screen of D40 keeps the three blocks: savings turn red and stay red, and go
+  back to blue without a difference when backing out.
 - With "remove animations" the numbers jump, and the difference shows and goes without fading.
 
 ### Testing without a phone

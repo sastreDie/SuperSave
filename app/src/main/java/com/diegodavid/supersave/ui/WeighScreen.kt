@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -21,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -48,6 +50,7 @@ import com.diegodavid.supersave.engine.MonthlyWeighing
 import com.diegodavid.supersave.engine.SavingsOption
 import com.diegodavid.supersave.engine.WeighLevel
 import com.diegodavid.supersave.engine.Weighing
+import com.diegodavid.supersave.engine.leftThisMonthAfterPastCost
 import com.diegodavid.supersave.ui.components.BreakdownItem
 import com.diegodavid.supersave.ui.components.BreakdownList
 import com.diegodavid.supersave.ui.components.BudgetMeter
@@ -56,6 +59,7 @@ import com.diegodavid.supersave.ui.components.ChoiceCard
 import com.diegodavid.supersave.ui.components.ChoiceGroup
 import com.diegodavid.supersave.ui.components.HoldToConfirmButton
 import com.diegodavid.supersave.ui.components.MessageBanner
+import com.diegodavid.supersave.ui.components.MoneyChange
 import com.diegodavid.supersave.ui.components.MoneyHero
 import com.diegodavid.supersave.ui.components.Panel
 import com.diegodavid.supersave.ui.components.PartStyle
@@ -65,6 +69,7 @@ import com.diegodavid.supersave.ui.components.ScreenScaffold
 import com.diegodavid.supersave.ui.components.SecondaryButton
 import com.diegodavid.supersave.ui.components.SegmentedChoice
 import com.diegodavid.supersave.ui.components.SuperIcons
+import com.diegodavid.supersave.ui.components.TYPING_PAUSE_MILLIS
 import com.diegodavid.supersave.ui.theme.MoneyTone
 import com.diegodavid.supersave.ui.theme.MoneyType
 import com.diegodavid.supersave.ui.theme.moneyTone
@@ -74,6 +79,12 @@ import java.time.ZoneOffset
 
 /** The three versions of a cost (D38). ONCE is the default, so it takes no extra steps. */
 private enum class CostKind { ONCE, MONTHLY, SPLIT }
+
+/** From this text size on, the numbers scroll with the rest of the screen. */
+private const val UNPIN_FROM_FONT_SCALE = 1.4f
+
+/** The three numbers as they would be after paying. Cents. */
+private data class NumbersAfter(val week: Long, val month: Long, val saved: Long)
 
 /** More months than this is surely a typo (10 years). */
 private const val MAX_MONTHS = 120
@@ -118,32 +129,55 @@ fun WeighScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifier = Modi
     }
 
     val savings = weighing?.savings
-    if (emergency && savings != null && amount != null) {
-        SavingsScreen(
-            home, amount, savings,
-            monthlyGoal = settings?.monthlySavingsGoal ?: 0L,
-            canSpread = weighing?.spread != null,
-            onSpread = { wantsSpread = true; emergency = false },
-            onConfirm = { vm.addExpense(amount, note.trim().ifBlank { null }, paidOn, ExpensePlan.FROM_SAVINGS); onDone() },
-            onBack = { emergency = false },
-            modifier = modifier,
-        )
-        return
-    }
-
+    val fromSavings = emergency && savings != null && amount != null
     val spread = weighing?.spread?.takeIf { offersSpread(weighing!!, home) }
     val spreading = wantsSpread && spread != null
-    val week = home.week
-    // What's left this week after paying, whichever way it's paid.
-    val leftAfter = when {
-        kind != CostKind.ONCE -> monthly?.leftThisWeek ?: week.left
-        spreading -> spread!!.leftThisWeek
-        else -> weighing?.leftAfter ?: week.left
+    val pastWeek = kind == CostKind.ONCE && paidOn < home.week.week.start
+
+    // What the three numbers would be, whichever way it's paid. null while it's calculated.
+    val now = NumbersAfter(home.week.left, home.leftThisMonth, home.saved)
+    val after = when {
+        amount == null || (kind != CostKind.ONCE && plan == null) -> now
+        fromSavings -> NumbersAfter(savings!!.leftThisWeek, savings.leftThisMonth, savings.savedAfter)
+        kind != CostKind.ONCE -> monthly?.let { now.copy(week = it.leftThisWeek, month = it.leftThisMonth) }
+        pastWeek -> now.copy(month = leftThisMonthAfterPastCost(amount, home.leftThisMonth))
+        spreading -> now.copy(week = spread!!.leftThisWeek, month = spread.leftThisMonth)
+        else -> weighing?.let { now.copy(week = it.leftAfter, month = it.leftThisMonthAfter) }
     }
+    // The last answer stays while the next one loads, so the numbers don't jump back in between.
+    var lastAnswer by remember { mutableStateOf(now) }
+    if (after != null) SideEffect { lastAnswer = after }
+
+    BackHandler(enabled = fromSavings) { emergency = false }
+    // With very big text the numbers would fill the screen, so they scroll with the rest.
+    val pinned = LocalDensity.current.fontScale < UNPIN_FROM_FONT_SCALE
+    // While typing, the keyboard covers the ways to pay, so the gentle one comes up here (D39).
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     ScreenScaffold(
-        stringResource(R.string.weigh_title), onDone, modifier,
+        stringResource(if (fromSavings) R.string.savings_title else R.string.weigh_title),
+        onBack = { if (fromSavings) emergency = false else onDone() },
+        modifier = modifier,
+        top = {
+            CostNumbers(
+                home, after ?: lastAnswer,
+                // Costs that last longer than this week are about the month.
+                aboutMonth = !fromSavings && (kind != CostKind.ONCE || spreading),
+                fromSavings = fromSavings,
+                stacked = !pinned,
+            )
+        },
+        pinTop = pinned,
+        page = fromSavings,
         actions = {
+            if (fromSavings) {
+                SavingsActions(
+                    savings!!,
+                    onSpread = { wantsSpread = true; emergency = false }.takeIf { weighing?.spread != null },
+                    onConfirm = { vm.addExpense(amount!!, note.trim().ifBlank { null }, paidOn, ExpensePlan.FROM_SAVINGS); onDone() },
+                )
+                return@ScreenScaffold
+            }
             val label = when {
                 kind == CostKind.MONTHLY -> R.string.cost_add_monthly
                 kind == CostKind.SPLIT && amount != null && months == null -> R.string.cost_pick_months
@@ -151,8 +185,6 @@ fun WeighScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifier = Modi
                 spreading -> R.string.cost_record_spread
                 else -> R.string.weigh_register
             }
-            // While typing, the keyboard covers the ways to pay, so the gentle one comes up here (D39).
-            val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
             if (typing && spread != null && !spreading) {
                 SecondaryButton(
                     stringResource(R.string.cost_spread_title), { wantsSpread = true; focus.clearFocus() },
@@ -179,17 +211,10 @@ fun WeighScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifier = Modi
             )
         },
     ) {
-        MoneyHero(
-            stringResource(R.string.left_this_week), leftAfter, moneyTone(leftAfter, week.budget),
-            numberStyle = MoneyType.large,
-        ) {
-            BudgetMeter(
-                meterBudget(home),
-                weekParts(home) + BudgetPart("cost", stringResource(R.string.cost_this), week.left - leftAfter, style = PartStyle.STRIPED),
-                height = 22.dp,
-            )
+        if (fromSavings) {
+            SavingsDetails(home, amount!!, savings!!, monthlyGoal = settings?.monthlySavingsGoal ?: 0L)
+            return@ScreenScaffold
         }
-
         // The keyboard opens by itself: typing the amount is always the first step.
         val field = remember { FocusRequester() }
         LaunchedEffect(Unit) { if (amountText.isEmpty()) field.requestFocus() }
@@ -212,7 +237,7 @@ fun WeighScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifier = Modi
         AnimatedVisibility(kind == CostKind.SPLIT) { MonthsPicker(monthsText) { monthsText = it } }
 
         if (kind == CostKind.ONCE) {
-            if (paidOn < week.week.start) {
+            if (pastWeek) {
                 // The weighing compares with this week, so for an earlier week it would mislead.
                 MessageBanner(stringResource(R.string.weigh_past_week))
             } else if (amount != null) {
@@ -249,6 +274,39 @@ fun WeighScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifier = Modi
 }
 
 /**
+ * The same three blocks as home (D43), as they would be [after] this cost, each with its
+ * total difference. The number the cost is about gets an outline.
+ */
+@Composable
+private fun CostNumbers(home: HomeData, after: NumbersAfter, aboutMonth: Boolean, fromSavings: Boolean, stacked: Boolean) {
+    val week = home.week
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        MoneyHero(
+            stringResource(R.string.left_this_week), after.week, moneyTone(after.week, week.budget),
+            numberStyle = MoneyType.large,
+            change = MoneyChange(week.left, TYPING_PAUSE_MILLIS),
+            compact = true,
+        ) {
+            BudgetMeter(
+                meterBudget(home),
+                weekParts(home) + BudgetPart("cost", stringResource(R.string.cost_this), week.left - after.week, style = PartStyle.STRIPED),
+                height = 18.dp,
+            )
+        }
+        MoneyTiles(
+            month = {
+                MonthTile(
+                    home, MoneyChange(home.leftThisMonth, TYPING_PAUSE_MILLIS), it,
+                    left = after.month, highlighted = aboutMonth, compact = true,
+                )
+            },
+            savings = { SavingsTile(after.saved, MoneyChange(home.saved, stays = true), it, highlighted = fromSavings, compact = true) },
+            stacked = stacked,
+        )
+    }
+}
+
+/**
  * Spreading is offered when a cost doesn't fit, or takes a real bite of a week that's
  * getting tight. Without the second rule, near the end of a tight week every coffee
  * would come with a payment plan (D39).
@@ -268,10 +326,10 @@ private fun OneTimeAnswer(
 ) {
     when {
         spreading && spread!!.leftThisWeek >= 0 -> MessageBanner(
-            stringResource(R.string.weigh_fits, formatMoney(spread.leftThisWeek)), tone = moneyTone(spread.leftThisWeek, home.week.budget),
+            stringResource(R.string.weigh_fits), tone = moneyTone(spread.leftThisWeek, home.week.budget),
         )
-        w.level == WeighLevel.FITS -> MessageBanner(stringResource(R.string.weigh_fits, formatMoney(w.leftAfter)), tone = MoneyTone.HEALTHY)
-        w.level == WeighLevel.TIGHT -> MessageBanner(stringResource(R.string.cost_tight, formatMoney(w.leftAfter)), tone = MoneyTone.TIGHT)
+        w.level == WeighLevel.FITS -> MessageBanner(stringResource(R.string.weigh_fits), tone = MoneyTone.HEALTHY)
+        w.level == WeighLevel.TIGHT -> MessageBanner(stringResource(R.string.cost_tight), tone = MoneyTone.TIGHT)
         else -> MessageBanner(stringResource(R.string.weigh_over, formatMoney(w.overspend)), tone = MoneyTone.OVER)
     }
     if (spread != null) {
@@ -362,61 +420,36 @@ private fun MonthsPicker(text: String, onChange: (String) -> Unit) {
     }
 }
 
-/**
- * The last resort (D40): pay from savings. It shows savings going down, says how long it
- * takes to save it again, and puts the gentler way out first. Confirming takes a 2 s hold.
- */
+/** The last resort (D40): the gentler way out comes first, and confirming takes a 2 s hold. */
 @Composable
-private fun SavingsScreen(
-    home: HomeData,
-    amount: Long,
-    option: SavingsOption,
-    monthlyGoal: Long,
-    canSpread: Boolean,
-    onSpread: () -> Unit,
-    onConfirm: () -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier,
-) {
-    BackHandler(onBack = onBack)
+private fun SavingsActions(option: SavingsOption, onSpread: (() -> Unit)?, onConfirm: () -> Unit) {
     val covered = formatMoney(option.covered)
+    if (onSpread != null) PrimaryButton(stringResource(R.string.savings_spread_instead), onSpread, Modifier.fillMaxWidth(), icon = SuperIcons.Spread)
+    HoldToConfirmButton(
+        stringResource(R.string.savings_hold, covered), onConfirm,
+        dialogBody = stringResource(R.string.savings_dialog, covered, formatMoney(option.savedAfter)),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** What paying from savings means in words: what there is now and how long it takes to save it again. */
+@Composable
+private fun SavingsDetails(home: HomeData, amount: Long, option: SavingsOption, monthlyGoal: Long) {
     // The full goal: this month's can be smaller if the app was set up halfway (D37).
     val goal = monthlyGoal
     // Rounded up: a started month is a month.
     val monthsToRefill = if (goal > 0) ((option.covered + goal - 1) / goal).toInt() else null
     val refill = monthsToRefill?.let { pluralStringResource(R.plurals.savings_refill, it, formatMoney(goal), it) }
 
-    ScreenScaffold(
-        stringResource(R.string.savings_title), onBack, modifier,
-        actions = {
-            if (canSpread) PrimaryButton(stringResource(R.string.savings_spread_instead), onSpread, Modifier.fillMaxWidth(), icon = SuperIcons.Spread)
-            HoldToConfirmButton(
-                stringResource(R.string.savings_hold, covered), onConfirm,
-                dialogBody = stringResource(R.string.savings_dialog, covered, formatMoney(option.savedAfter)),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-    ) {
-        MoneyHero(
-            stringResource(R.string.savings_would_be), option.savedAfter, MoneyTone.SAVINGS,
-            supporting = stringResource(R.string.savings_now, formatMoney(home.saved)),
-            startFrom = home.saved,
-        ) {
-            BudgetMeter(
-                home.saved,
-                listOf(BudgetPart("cost", stringResource(R.string.cost_this), option.covered, style = PartStyle.STRIPED)),
-                leftTone = MoneyTone.SAVINGS,
-            )
-        }
-        if (refill != null) MessageBanner(refill, icon = SuperIcons.Calendar)
-        if (option.uncovered > 0) {
-            MessageBanner(
-                stringResource(R.string.savings_not_enough, covered, formatMoney(amount), formatMoney(option.uncovered)),
-                tone = MoneyTone.TIGHT,
-            )
-        }
-        BodyText(stringResource(R.string.savings_body))
+    Text(stringResource(R.string.savings_now, formatMoney(home.saved)), Modifier.padding(top = 6.dp), style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+    if (refill != null) MessageBanner(refill, icon = SuperIcons.Calendar)
+    if (option.uncovered > 0) {
+        MessageBanner(
+            stringResource(R.string.savings_not_enough, formatMoney(option.covered), formatMoney(amount), formatMoney(option.uncovered)),
+            tone = MoneyTone.TIGHT,
+        )
     }
+    BodyText(stringResource(R.string.savings_body))
 }
 
 /** What this week's budget already went to, for the meter. The same parts on home and here. */

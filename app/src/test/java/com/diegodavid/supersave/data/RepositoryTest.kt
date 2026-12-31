@@ -1,6 +1,7 @@
 package com.diegodavid.supersave.data
 
 import com.diegodavid.supersave.AppClock
+import com.diegodavid.supersave.engine.leftThisMonthAfterPastCost
 import com.diegodavid.supersave.engine.Installment
 import com.diegodavid.supersave.engine.MonthlyPlan
 import kotlinx.coroutines.flow.first
@@ -58,6 +59,20 @@ class RepositoryTest : RoomTest() {
         val feb = LocalDate.of(2027, 2, 1)
         assertTrue(withCost.at(feb).spreadCosts.isEmpty())
         assertEquals(plain.at(feb).balance - 150_000L, withCost.at(feb).balance)
+    }
+
+    /** The month left shown before recording a cost from an earlier week is what it becomes (D43). */
+    @Test
+    fun pastWeekCost_onlyTheMonthFeelsIt() = test {
+        val r = setUp(newDb(), dec(1), spending)
+        for (day in listOf(1, 7)) r.at(dec(day))
+        val before = r.at(dec(15))
+        assertEquals(null, r.weigh(40_000L, dec(15), dec(8)))
+        r.addExpense(dec(8), 40_000L, "Shoes", ExpensePlan.THIS_WEEK, dec(15))
+        val after = r.at(dec(15))
+        assertEquals(before.week.left, after.week.left)
+        assertEquals(leftThisMonthAfterPastCost(40_000L, before.leftThisMonth), after.leftThisMonth)
+        assertEquals(before.saved, after.saved)
     }
 
     @Test

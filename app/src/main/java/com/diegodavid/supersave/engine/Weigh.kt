@@ -131,3 +131,12 @@ fun weighPayment(
         amount, leftAfter, freeMoneyNow - amount, overspend, perWeekLater, savingsDip, level, spread, savings,
     )
 }
+
+/**
+ * Left this month after paying [amount] on a day of this month before the current part of
+ * the week. That week is over, so only the month feels it (D35).
+ */
+fun leftThisMonthAfterPastCost(amount: Long, freeMoneyNow: Long): Long {
+    require(amount > 0) { "a payment must cost something" }
+    return freeMoneyNow - amount
+}

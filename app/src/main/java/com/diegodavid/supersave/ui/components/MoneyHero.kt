@@ -26,7 +26,7 @@ import com.diegodavid.supersave.ui.theme.moneyTone
  * [supporting] says in words what the color says. [rise] plays the going-up flourish.
  * [content] goes under the number, usually a [BudgetMeter]. [startFrom]: see [AnimatedMoney].
  * [change]: also shows the difference with another amount, see [ChangeLabel]. Pass it always
- * or never: it makes room for itself.
+ * or never: it makes room for itself. [compact]: less air, to share the screen with a keyboard.
  */
 @Composable
 fun MoneyHero(
@@ -39,6 +39,7 @@ fun MoneyHero(
     startFrom: Long? = null,
     numberStyle: TextStyle = MoneyType.hero,
     change: MoneyChange? = null,
+    compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val container by animateColorAsState(tone.colors.container, label = "hero container")
@@ -46,8 +47,8 @@ fun MoneyHero(
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = container, contentColor = onContainer) {
         RiseEffect(rise, tone = tone) {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = if (compact) 18.dp else 22.dp, vertical = if (compact) 10.dp else 20.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
             ) {
                 Column {
                     if (change != null) ChangeLabel(label, cents, change)

@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,7 +40,9 @@ val ScreenPadding = 16.dp
 /**
  * Every screen that isn't home: a back arrow with the title, content that scrolls, and
  * [actions] that stay visible at the bottom, above the keyboard.
- * [onBack] null hides the arrow (first setup step). [top] goes between title and content.
+ * [onBack] null hides the arrow (first setup step). [top] goes between title and content and
+ * doesn't scroll, unless [pinTop] is false. A new [page] shows other content from its start,
+ * while [top] stays and can animate the change.
  */
 @Composable
 fun ScreenScaffold(
@@ -48,6 +51,8 @@ fun ScreenScaffold(
     modifier: Modifier = Modifier,
     top: (@Composable ColumnScope.() -> Unit)? = null,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
+    pinTop: Boolean = true,
+    page: Any? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxSize().imePadding()) {
@@ -65,15 +70,19 @@ fun ScreenScaffold(
             }
             Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         }
-        if (top != null) Column(Modifier.padding(horizontal = ScreenPadding), content = top)
+        if (top != null && pinTop) Column(Modifier.padding(horizontal = ScreenPadding), content = top)
+        val scroll = rememberScrollState()
+        LaunchedEffect(page) { if (page != null) scroll.scrollTo(0) }
         Column(
             Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            content = content,
-        )
+        ) {
+            if (top != null && !pinTop) Column(content = top)
+            content()
+        }
         if (actions != null) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),

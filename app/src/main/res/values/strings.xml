@@ -93,7 +93,7 @@
     <string name="weigh_amount">How much is it?</string>
     <string name="weigh_note">What is it? (optional)</string>
     <string name="weigh_register">Record it</string>
-    <string name="weigh_fits">It fits! You\'d still have %1$s left this week.</string>
+    <string name="weigh_fits">It fits this week!</string>
     <string name="weigh_over">That\'s %1$s more than you have left this week.</string>
     <string name="weigh_last_week">This is the last week of the month, so the extra comes out of this month\'s savings.</string>
     <string name="weigh_savings_dip">It would use %1$s of your savings goal.</string>
@@ -193,7 +193,7 @@
     <string name="cost_add_monthly">Add monthly cost</string>
     <string name="cost_add_split">Add payments</string>
     <string name="cost_record_spread">Record and spread it</string>
-    <string name="cost_tight">It fits, but it leaves %1$s for the rest of the week.</string>
+    <string name="cost_tight">It fits, but it doesn\'t leave much for the rest of the week.</string>
     <string name="cost_how_to_pay">How do you want to cover it?</string>
     <string name="cost_spread_title">Spread it over 30 days</string>
     <string name="cost_spread_detail">About %1$s a week, until %2$s</string>
@@ -211,7 +211,6 @@
     <string name="cost_all_monthly">With this one, your monthly costs come to %1$s a month.</string>
     <string name="cost_starts_next_month">It starts next month, so this month stays the same.</string>
     <string name="savings_title">Use your savings?</string>
-    <string name="savings_would_be">Your savings would be</string>
     <string name="savings_now">You have %1$s saved now.</string>
     <string name="savings_body">This is here for real emergencies. This week\'s budget won\'t feel what your savings pay.</string>
     <string name="savings_not_enough">Your savings can pay %1$s of the %2$s. The other %3$s comes out of this week.</string>

@@ -69,7 +69,7 @@ class CostShots {
                 onNodeWithText(if (es) "Repartirlo en 30 días" else "Spread it over 30 days").performScrollTo().performClick()
                 waitForIdle(); save("weigh-spread-${look.name}")
                 onNodeWithText(if (es) "Es una emergencia" else "It's an emergency").performScrollTo().performClick()
-                waitFor("Your savings would", "Tus ahorros quedar"); waitForIdle()
+                waitFor("saved now", "Ahora tienes"); waitForIdle()
             }) { WeighScreen(vm, {}) }
         }
     }
