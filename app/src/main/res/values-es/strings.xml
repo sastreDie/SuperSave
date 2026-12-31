@@ -71,7 +71,6 @@
     <string name="stat_month">Queda este mes</string>
     <string name="stat_balance">Saldo</string>
     <string name="stat_saved">Ahorrado</string>
-    <string name="home_goal_note">Tu meta de ahorro de este mes (%1$s) ya está apartada.</string>
     <string name="activity_title">Actividad</string>
     <string name="activity_empty">Aún no hay nada en el último mes.</string>
     <string name="activity_show_older">Ver anteriores</string>
@@ -156,6 +155,8 @@
     <string name="widget_no_data">Abre SuperSave para configurarlo</string>
 
     <string name="left_this_week">Te queda esta semana</string>
+    <string name="left_month_short">Este mes</string>
+    <string name="savings_short">Ahorros</string>
     <string name="payday_badge">¡Esta semana es día de pago!</string>
     <string name="payment_due_badge">Pago esta semana: %1$s</string>
 

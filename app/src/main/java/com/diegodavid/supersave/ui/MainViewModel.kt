@@ -15,9 +15,7 @@ import com.diegodavid.supersave.data.SuperSaveDatabase
 import com.diegodavid.supersave.data.TestData
 import com.diegodavid.supersave.engine.MonthlyPlan
 import com.diegodavid.supersave.engine.MonthlyWeighing
-import com.diegodavid.supersave.engine.WeekSummary
 import com.diegodavid.supersave.engine.Weighing
-import com.diegodavid.supersave.ui.components.Rise
 import com.diegodavid.supersave.data.ActivityItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -90,26 +88,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Only for one added by mistake: its payments go away too. */
     fun deletePayment(id: Long) = run { repository.deletePayment(id, today()) }
 
-    // ---------- Animations that play once (D42) ----------
+    // ---------- Changes that show once (D43) ----------
 
-    /** What the user already saw, so a flourish isn't repeated every time home opens. */
+    /** What home last showed, so a change shows once and not every time home opens. */
     private val seen = app.getSharedPreferences("seen", Context.MODE_PRIVATE)
 
-    /** "+$120" when this week's budget grew thanks to last week (D41): the first time only. */
-    fun takeWeekRise(week: WeekSummary): Rise? {
-        val id = "week:${week.week.start}"
-        val gain = week.fromLastWeek ?: 0L
-        if (gain <= 0 || seen.getString("week", null) == id) return null
-        seen.edit().putString("week", id).apply()
-        return Rise(id, gain)
-    }
-
-    /** How much savings grew since home last showed them, or null if they didn't. */
-    fun takeSavingsRise(saved: Long): Rise? {
-        val before = seen.getLong("saved", -1L)
-        if (before == saved) return null
-        seen.edit().putLong("saved", saved).apply()
-        return if (before in 0 until saved) Rise("saved:$saved", saved - before) else null
+    /**
+     * What [number] was when home last showed it, and remembers [value] for the next time.
+     * [value] itself when there's nothing to compare: the first time, or when [period] is new,
+     * because a new week or month starts over instead of changing. [atStart] replaces it then.
+     */
+    fun lastShown(number: String, period: String, value: Long, atStart: Long = value): Long {
+        val key = "shown-$number"
+        val before = seen.getString(key, null)
+        val now = "$period|$value"
+        if (before != now) seen.edit().putString(key, now).apply()
+        return when {
+            before == null -> value
+            before.substringBefore('|') == period -> before.substringAfter('|').toLong()
+            else -> atStart
+        }
     }
 
     // TEMPORARY debug tools.

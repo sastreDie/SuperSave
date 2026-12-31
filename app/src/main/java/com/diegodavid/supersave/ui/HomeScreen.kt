@@ -36,6 +36,7 @@ import com.diegodavid.supersave.ui.components.BreakdownItem
 import com.diegodavid.supersave.ui.components.BreakdownList
 import com.diegodavid.supersave.ui.components.BudgetMeter
 import com.diegodavid.supersave.ui.components.MessageBanner
+import com.diegodavid.supersave.ui.components.MoneyChange
 import com.diegodavid.supersave.ui.components.MoneyHero
 import com.diegodavid.supersave.ui.components.Panel
 import com.diegodavid.supersave.ui.components.PartStyle
@@ -49,6 +50,7 @@ import com.diegodavid.supersave.ui.theme.MoneyTone
 import com.diegodavid.supersave.ui.theme.MoneyType
 import com.diegodavid.supersave.ui.theme.moneyTone
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlin.math.absoluteValue
 
 /**
@@ -94,10 +96,13 @@ fun HomeScreen(
             }
 
             WeekHero(vm, home, today)
+            MoneyTiles(
+                month = { MonthTile(home, vm.changeOf("month", YearMonth.from(today).toString(), home.leftThisMonth), it) },
+                savings = { SavingsTile(home.saved, vm.changeOf("savings", "", home.saved), it) },
+            )
             if (home.week.payday) MessageBanner(stringResource(R.string.payday_badge), icon = SuperIcons.Wallet, tone = MoneyTone.HEALTHY)
 
             WeekPanel(home, activity)
-            SavingsPanel(vm, home)
             MonthPanel(home, fullGoal = settings?.monthlySavingsGoal ?: home.goal, lastDay = restOfMonth(today).end == today)
             AccountPanel(home, onExtra, onCorrect)
             ActivityLog(vm)
@@ -111,12 +116,21 @@ fun HomeScreen(
     }
 }
 
+/** What a number on home was the last time it showed (D43). */
+@Composable
+private fun MainViewModel.changeOf(number: String, period: String, value: Long, atStart: Long = value): MoneyChange =
+    remember(number, period, value) { MoneyChange(lastShown(number, period, value, atStart)) }
+
 /** What's left this week (D3), with one sentence that turns it into something to act on. */
 @Composable
 private fun WeekHero(vm: MainViewModel, home: HomeData, today: LocalDate) {
     val week = home.week
-    // The flourish for a budget that grew because last week left money over: once per week (D42).
-    val rise = remember(week.week.start) { vm.takeWeekRise(week) }
+    val change = vm.changeOf(
+        // A split week gets the new month's money on the 1st (D20): that starts over too.
+        "week", "${week.week.start} ${YearMonth.from(today)}", week.left,
+        // A new week shows only what last week left over (D41).
+        atStart = if (today.dayOfMonth == 1 && week.week.start < today) week.left else week.left - (week.fromLastWeek ?: 0L).coerceAtLeast(0L),
+    )
     // In a split week, today's money only has to last until the end of the month (D20).
     val lastDay = minOf(week.week.end, restOfMonth(today).end)
     val days = lastDay.toEpochDay() - today.toEpochDay() + 1
@@ -130,14 +144,14 @@ private fun WeekHero(vm: MainViewModel, home: HomeData, today: LocalDate) {
             days == 1L -> stringResource(R.string.home_last_day)
             else -> stringResource(R.string.home_per_day, formatMoney(Math.floorDiv(week.left, days)), formatShortDate(lastDay))
         },
-        rise = rise,
-        startFrom = rise?.let { week.left - it.gain },
+        startFrom = change.from,
+        change = change,
     ) {
         BudgetMeter(meterBudget(home), weekParts(home))
     }
 }
 
-/** This week as a receipt: budget, what it went to, what's left (D41). */
+/** This week as a receipt: the budget and what it went to (D41). */
 @Composable
 private fun WeekPanel(home: HomeData, activity: List<ActivityItem>) {
     val week = home.week
@@ -180,26 +194,13 @@ private fun WeekPanel(home: HomeData, activity: List<ActivityItem>) {
                 spent.toBreakdownItem(children = expenses),
                 spread.toBreakdownItem(children = spreads).takeIf { spread.amount > 0 },
             ),
-            total = leftItem(week.left, week.budget),
+            total = null, // What's left is at the top (D43).
         )
         if (week.paidFromSavings > 0) BodyText(stringResource(R.string.budget_paid_from_savings, formatMoney(week.paidFromSavings)))
     }
 }
 
-/** The savings bucket (D24), counting up with a flourish when it grew since last time. */
-@Composable
-private fun SavingsPanel(vm: MainViewModel, home: HomeData) {
-    val rise = remember(home.saved) { vm.takeSavingsRise(home.saved) }
-    MoneyHero(
-        stringResource(R.string.stat_saved), home.saved, MoneyTone.SAVINGS,
-        supporting = if (home.goal > 0) stringResource(R.string.home_goal_note, formatMoney(home.goal)) else null,
-        rise = rise,
-        startFrom = rise?.let { home.saved - it.gain },
-        numberStyle = MoneyType.large,
-    )
-}
-
-/** This month's money line by line; the lines always add up to the first one (D41). */
+/** This month's money and what it goes to, line by line (D41). */
 @Composable
 private fun MonthPanel(home: HomeData, fullGoal: Long, lastDay: Boolean) {
     val month = home.month
@@ -234,19 +235,13 @@ private fun MonthPanel(home: HomeData, fullGoal: Long, lastDay: Boolean) {
                 BreakdownItem("spread", stringResource(R.string.budget_spread), -month.spreadCosts, style = PartStyle.DOTTED, children = spreads)
                     .takeIf { month.spreadCosts > 0 },
             ),
-            total = leftItem(month.left, month.total),
+            total = null,
         )
         // D25: how far from the month's plan, informative and never scolding (D6).
         // On the last day there's nothing left to spend less on.
         if (month.left < 0 && !lastDay) BodyText(stringResource(R.string.home_short, formatMoney(-month.left)))
     }
 }
-
-@Composable
-private fun leftItem(left: Long, budget: Long) = BreakdownItem(
-    "left", stringResource(if (left < 0) R.string.meter_over else R.string.meter_left), left,
-    tone = moneyTone(left, budget), style = PartStyle.SOLID,
-)
 
 /** The account itself (D14): the balance, correcting it, and money that came in. */
 @Composable

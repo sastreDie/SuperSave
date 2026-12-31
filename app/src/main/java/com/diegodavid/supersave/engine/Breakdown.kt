@@ -49,4 +49,7 @@ data class MonthBreakdown(
 ) {
     /** This month's money. Spending moves it between lines; it doesn't change the total. */
     val total: Long get() = monthlyCostsPaid + monthlyCostsDue + savingsGoal + spent + spreadCosts + left
+
+    /** What the month had to spend once monthly costs and the savings goal are set aside, like the week's budget (D43). */
+    val spendable: Long get() = spent + spreadCosts + left
 }

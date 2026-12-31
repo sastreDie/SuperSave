@@ -40,6 +40,8 @@ object MoneyType {
     val hero = number(56, 62, FontWeight.ExtraBold, -0.035f)
     /** A big number that shares the screen, or a big input. */
     val large = number(40, 46, FontWeight.ExtraBold, -0.03f)
+    /** Month and savings, below the week. */
+    val medium = number(28, 34, FontWeight.ExtraBold, -0.025f)
     /** Stat tiles and totals. */
     val title = number(22, 28, FontWeight.Bold, -0.015f)
     /** Amounts in rows. */

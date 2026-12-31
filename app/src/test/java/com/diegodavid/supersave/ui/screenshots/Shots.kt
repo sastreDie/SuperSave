@@ -88,6 +88,7 @@ fun freshApp(today: LocalDate, withData: Boolean = true): Application {
     // Not closed, because the last test's ViewModel may still be reading it.
     val field = SuperSaveDatabase::class.java.getDeclaredField("instance").apply { isAccessible = true }
     field.set(null, null)
+    app.getSharedPreferences("seen", Application.MODE_PRIVATE).edit().clear().commit()
     AppClock.setPretend(today)
     val db = SuperSaveDatabase.get(app)
     if (withData) runBlocking { TestData.load(db) }

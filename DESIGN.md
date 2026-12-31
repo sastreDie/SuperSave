@@ -370,7 +370,7 @@ Editing the cost later keeps savings paying their part; removing it gives the mo
   balance corrections) − spent − this week's part of spread costs = left.
 - **This month** = monthly costs (paid and still due) + savings goal + spent + spread
   costs' part of this month + left.
-Every line is visible on home and the lines always add up to the total.
+Every line is visible on home and the lines always add up; what's left is at the top (D43).
 "From last week" shows how much this week's budget changed because of what was left
 (or overspent) last week (D5).
 It's stored when the week freezes, so editing last week later doesn't rewrite it, and it's
@@ -388,8 +388,7 @@ money over. They respect Android's "remove animations" setting.
   pale grey-green), so green, amber, red and blue always mean something. Spending has no
   color in the activity log: a red line for every coffee would scold (D6).
 - **The meter is a fuel gauge:** what's left sits on the left and drains as costs use it.
-- The "budget went up" and "savings went up" flourishes play once per change, not on
-  every visit. The same gain is always written in words too.
+- The month review's "+$120" flourish plays once. On home, D43's indicator replaced it. The same gain is always written in words too.
 - Widgets take the same colors: their background is green, amber or red with the week.
 - Colors live in `ui/theme/Color.kt`; `PaletteTest` checks that text stays readable
   (contrast 4.5:1 for text, 3:1 for bars and icons), in light and dark.
@@ -403,6 +402,13 @@ the number keeps its own color.
   a 0.6 s pause (Claude). Going back to the starting value shows nothing.
 - Paying from savings feels different on purpose: savings count down more slowly and the
   difference stays instead of fading.
+- **Home:** month left and savings sit side by side right below the week (stacked with big
+  text). The month has the week's bar; full means the money there is to spend, after monthly
+  costs and the savings goal, like the week's budget. Savings has no bar.
+- Home remembers the last numbers it showed, so each change shows once. A new week or month
+  starts over: that isn't a change, except what last week left over (D41).
+- When savings went down, their block is red for about 3 seconds, then blue again.
+- The breakdowns have no "Left" line anymore: that number is at the top.
 - With "remove animations" the numbers jump, and the difference shows and goes without fading.
 
 ### Testing without a phone

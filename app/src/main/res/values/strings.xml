@@ -75,7 +75,6 @@
     <string name="stat_month">Left this month</string>
     <string name="stat_balance">Balance</string>
     <string name="stat_saved">Saved</string>
-    <string name="home_goal_note">This month\'s savings goal of %1$s is already set aside.</string>
     <string name="activity_title">Activity</string>
     <string name="activity_empty">Nothing in the last month yet.</string>
     <string name="activity_show_older">Show older</string>
@@ -166,6 +165,8 @@
 
     <!-- Shared by the app and the widget -->
     <string name="left_this_week">Left this week</string>
+    <string name="left_month_short">Month left</string>
+    <string name="savings_short">Savings</string>
     <string name="payday_badge">Pay day this week!</string>
     <string name="payment_due_badge">Payment due this week: %1$s</string>
 
