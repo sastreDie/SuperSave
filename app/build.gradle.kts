@@ -22,6 +22,13 @@ android {
     }
 
     buildTypes {
+        // "SuperSave Test": a second app with its own data, to try things on a phone
+        // without touching the real SuperSave. Install it with installSandbox.
+        create("sandbox") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".sandbox"
+            matchingFallbacks += "debug"
+        }
         release {
             optimization {
                 enable = true
@@ -35,6 +42,20 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                // Lets MigrationTest read the exported schemas.
+                it.systemProperty("schemas", "$projectDir/schemas")
+                it.maxHeapSize = "1536m"
+                it.maxParallelForks = 2
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                it.systemProperty("roborazzi.test.record", "true")
+            }
+        }
     }
     // D22: only English and Spanish resources are packaged.
     androidResources {
@@ -73,6 +94,14 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
+    // The repository is tested on the PC with a real in-memory Room database (Robolectric).
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    // Screens are drawn to PNGs on the PC (build/screenshots) to check how they look.
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.androidx.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

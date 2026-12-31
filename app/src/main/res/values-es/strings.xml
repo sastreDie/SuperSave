@@ -30,10 +30,10 @@
     <string name="setup_incomes_empty">Aún no hay ingresos.</string>
     <string name="setup_add_income">Agregar ingreso</string>
 
-    <string name="setup_payments_title">Pagos fijos</string>
+    <string name="setup_payments_title">Gastos mensuales</string>
     <string name="setup_payments_body">Renta, suscripciones, servicios: todo lo que pagas con fecha fija. SuperSave aparta este dinero antes de calcular tu presupuesto.</string>
-    <string name="setup_payments_empty">Aún no hay pagos fijos.</string>
-    <string name="setup_add_payment">Agregar pago</string>
+    <string name="setup_payments_empty">Aún no hay gastos mensuales.</string>
+    <string name="setup_add_payment">Agregar gasto mensual</string>
 
     <string name="setup_name">Nombre</string>
     <string name="setup_amount">Cantidad</string>
@@ -65,7 +65,7 @@
 
     <string name="home_week">%1$s – %2$s</string>
     <string name="home_budget_spent">Presupuesto %1$s · gastado %2$s</string>
-    <string name="expense_button">Revisar y registrar un gasto</string>
+    <string name="expense_button">Registrar un gasto</string>
     <string name="extra_button">Dinero extra</string>
     <string name="stat_week_short">Esta semana</string>
     <string name="stat_month">Queda este mes</string>
@@ -79,22 +79,18 @@
     <string name="activity_extra">Dinero extra</string>
     <string name="activity_extra_saved">Dinero extra · ahorrado</string>
     <string name="activity_income">Ingreso</string>
-    <string name="activity_payment">Pago fijo</string>
+    <string name="activity_payment">Gasto mensual</string>
     <string name="activity_correction">Corrección de saldo</string>
     <string name="activity_to_savings">Pasado a ahorros</string>
     <string name="activity_note">Nota</string>
     <string name="activity_recurring_hint">Esto solo cambia esta vez. Para cambiarlo siempre, edítalo en Ajustes. Si no pasó, ponlo en 0.</string>
 
-    <string name="weigh_title">Revisar y registrar un gasto</string>
-    <string name="weigh_after_note">Después de pagarlo.</string>
-    <string name="weigh_body">Escribe cuánto cuesta para ver cómo cabe en tu presupuesto antes de pagar.</string>
+    <string name="weigh_title">Registrar un gasto</string>
     <string name="weigh_amount">¿Cuánto cuesta?</string>
     <string name="weigh_note">¿Qué es? (opcional)</string>
-    <string name="weigh_skip">Ahora no</string>
-    <string name="weigh_register">Registrar gasto</string>
+    <string name="weigh_register">Registrarlo</string>
     <string name="weigh_fits">¡Sí cabe! Te quedarían %1$s esta semana.</string>
     <string name="weigh_over">Son %1$s más de lo que te queda esta semana.</string>
-    <string name="weigh_spread">Lo extra se reparte en el resto del mes: cada semana tendrá unos %1$s menos.</string>
     <string name="weigh_last_week">Es la última semana del mes, así que lo extra sale de los ahorros de este mes.</string>
     <string name="weigh_savings_dip">Usaría %1$s de tu meta de ahorro.</string>
 
@@ -162,4 +158,91 @@
     <string name="left_this_week">Te queda esta semana</string>
     <string name="payday_badge">¡Esta semana es día de pago!</string>
     <string name="payment_due_badge">Pago esta semana: %1$s</string>
+
+    <!-- Rediseño: componentes compartidos -->
+    <string name="meter_left">Queda</string>
+    <string name="meter_over">De más</string>
+    <string name="meter_budget">Presupuesto %1$s</string>
+    <string name="hold_hint">Mantén presionado hasta que se llene.</string>
+    <string name="hold_dialog_title">¿Seguro?</string>
+    <string name="hold_dialog_confirm">Sí, adelante</string>
+
+    <!-- Costs and breakdowns (D38-D41) -->
+    <string name="cost_once">Una vez</string>
+    <string name="cost_monthly">Cada mes</string>
+    <string name="cost_split">A meses</string>
+    <string name="cost_this">Este gasto</string>
+    <string name="cost_total_label">¿Cuánto es en total?</string>
+    <string name="cost_how_many_months">¿A cuántos meses?</string>
+    <string name="cost_other_months">Otro</string>
+    <string name="cost_name">¿Qué es?</string>
+    <string name="cost_unnamed_monthly">Gasto mensual</string>
+    <string name="cost_first_today">Primer pago: hoy</string>
+    <string name="cost_first_on">Primer pago: %1$s</string>
+    <string name="cost_add_monthly">Agregar gasto mensual</string>
+    <string name="cost_add_split">Agregar pagos</string>
+    <string name="cost_record_spread">Registrar y repartir</string>
+    <string name="cost_tight">Sí cabe, pero te quedarían %1$s para el resto de la semana.</string>
+    <string name="cost_how_to_pay">¿Cómo quieres cubrirlo?</string>
+    <string name="cost_spread_title">Repartirlo en 30 días</string>
+    <string name="cost_spread_detail">Unos %1$s por semana, hasta el %2$s</string>
+    <string name="cost_this_week_title">Todo de esta semana</string>
+    <string name="cost_this_week_fits">Las próximas semanas quedan igual</string>
+    <string name="cost_this_week_over">Después, cada semana de este mes tendrá unos %1$s menos</string>
+    <string name="cost_not_enough_cash">Tienes %1$s fuera de tus ahorros. Pagar esto hoy sería tocar dinero que ahorraste.</string>
+    <string name="cost_emergency_link">Es una emergencia</string>
+    <string name="cost_each_month">Cada mes</string>
+    <string name="cost_until_stopped">Hasta que lo quites en Ajustes</string>
+    <string name="cost_until">Hasta el %1$s</string>
+    <string name="cost_until_last">Hasta el %1$s. El último es de %2$s</string>
+    <string name="cost_less_per_week">De cada semana</string>
+    <string name="cost_less_per_week_detail">Más o menos esto menos para gastar</string>
+    <string name="cost_all_monthly">Con este, tus gastos mensuales suman %1$s al mes.</string>
+    <string name="cost_starts_next_month">Empieza el próximo mes, así que este mes queda igual.</string>
+    <string name="savings_title">¿Usar tus ahorros?</string>
+    <string name="savings_would_be">Tus ahorros quedarían en</string>
+    <string name="savings_now">Ahora tienes %1$s ahorrados.</string>
+    <string name="savings_body">Esto es para emergencias de verdad. Lo que paguen tus ahorros no afecta el presupuesto de esta semana.</string>
+    <string name="savings_not_enough">Tus ahorros alcanzan para %1$s de %2$s. Los otros %3$s salen de esta semana.</string>
+    <string name="savings_spread_instead">Mejor repartirlo en 30 días</string>
+    <string name="savings_hold">Mantén presionado para usar %1$s</string>
+    <string name="savings_dialog">Esto saca %1$s de tus ahorros y deja %2$s.</string>
+    <string name="budget_week">Presupuesto</string>
+    <string name="budget_spent">Gastado</string>
+    <string name="budget_spread">Gastos repartidos</string>
+    <string name="budget_spread_detail">Parte de %1$s, hasta el %2$s</string>
+    <string name="budget_from_last_week_up">%1$s más gracias a la semana pasada</string>
+    <string name="budget_from_last_week_down">%1$s menos por la semana pasada</string>
+    <string name="budget_paid_from_savings">Tus ahorros pagaron otros %1$s.</string>
+    <string name="budget_three_parts">Presupuesto %1$s · gastado %2$s · repartido %3$s</string>
+    <string name="home_per_day">Son unos %1$s al día hasta el %2$s.</string>
+    <string name="home_last_day">Es para hoy.</string>
+    <string name="home_all_used">Ya usaste todo el presupuesto de esta semana.</string>
+    <string name="home_over">Te pasaste del presupuesto de esta semana. Las próximas semanas lo compensan.</string>
+    <string name="month_title">Este mes</string>
+    <string name="month_money">Dinero para este mes</string>
+    <string name="month_still_due">Faltan por pagar %1$s</string>
+    <string name="month_goal">Meta de ahorro</string>
+    <string name="month_paid_on">Pagado el %1$s</string>
+    <string name="month_due_on">Se paga el %1$s</string>
+    <string name="installment_of">%1$d de %2$d</string>
+    <string name="account_title">En tu cuenta</string>
+    <string name="account_body">Todo, incluidos tus ahorros.</string>
+    <string name="activity_spread">repartido en 30 días</string>
+    <string name="activity_from_savings_part">%1$s de ahorros</string>
+    <string name="settings_split_progress">%1$d de %2$d pagados · faltan %3$s</string>
+    <string name="settings_split_done">Los %1$d pagados</string>
+    <plurals name="savings_refill">
+        <item quantity="one">Ahorrando %1$s al mes, tardarías más o menos un mes en recuperarlo.</item>
+        <item quantity="many">Ahorrando %1$s al mes, tardarías unos %2$d meses en recuperarlo.</item>
+        <item quantity="other">Ahorrando %1$s al mes, tardarías unos %2$d meses en recuperarlo.</item>
+    </plurals>
+    <string name="activity_starting_savings">Ahorros que ya tenías</string>
+    <string name="budget_changes">Cambios de esta semana</string>
+    <string name="budget_changes_detail">Gastos mensuales y correcciones de saldo</string>
+    <string name="month_goal_partial">Solo los días desde que empezaste. La meta completa es %1$s</string>
+    <string name="cost_pick_months">Elige cuántos meses</string>
+    <string name="settings_stop_split_body">SuperSave ya no apartará dinero para esto, pero todavía deberías %1$s.</string>
+    <string name="settings_delete_mistake">Lo agregué por error: borrarlo con sus pagos</string>
+    <string name="home_month_ends">El mes termina hoy. Mañana empieza un presupuesto nuevo.</string>
 </resources>

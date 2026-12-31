@@ -35,6 +35,7 @@ fun freezeSegmentBudget(
  * The dates on which a recurring income or fixed payment has come due, from its
  * anchorDate up to [today] included (D15). [stoppedOn] is cancelledOn / endedOn:
  * nothing counts from that day on. The repository writes one ledger row per date.
+ * For payments use paymentsDueBy, which also knows when a split ends (D38).
  */
 fun dueDates(schedule: Schedule, stoppedOn: LocalDate?, today: LocalDate): List<LocalDate> {
     if (schedule.anchorDate > today) return emptyList()
@@ -55,16 +56,32 @@ fun paydayIn(incomes: List<RecurringIncome>, week: DateRange): Boolean =
 fun paymentNamesDueIn(payments: List<FixedPayment>, week: DateRange): List<String> =
     payments.filter { paymentsDueIn(listOf(it), week).isNotEmpty() }.map { it.name }
 
-/** Everything a screen or the widget needs to show this week. */
+/** Everything a screen or the widget needs to show this week. budget − spent − spreadCosts = left (D41). */
 data class WeekSummary(
     val week: DateRange,
-    /** Sum of the segments that have started. A split week grows on the 1st (D20). */
+    /**
+     * Sum of the segments that have started, before spread costs. A split week grows on
+     * the 1st (D20). A part in a month that already closed only counts what was used (D33).
+     */
     val budget: Long,
+    /**
+     * How much [budget] changed since the week started: balance corrections and monthly
+     * costs added or changed (D18, D38). Already part of [budget]; negative = it shrank.
+     */
+    val changes: Long,
+    /** Expenses this week, without the spread ones and without what savings paid. */
     val spent: Long,
+    /** This week's part of costs spread over 30 days (D39), as a positive number. */
+    val spreadCosts: Long,
     val left: Long,
-    /** null if last week was never calculated (e.g. the app wasn't used). */
-    val lastWeekBudget: Long?,
-    val trend: BudgetTrend?,
+    /** What savings paid of this week's expenses (D40). Not in the sum above. */
+    val paidFromSavings: Long,
+    /**
+     * How much of the budget comes from what last week left over (positive) or overspent
+     * (negative), spread over the rest of the month (D5). null when unknown, and in the
+     * first week of a month, which starts from zero (D33).
+     */
+    val fromLastWeek: Long?,
     val payday: Boolean,
     val paymentsDue: List<String>,
 )

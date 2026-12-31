@@ -2,8 +2,10 @@ package com.diegodavid.supersave.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -20,6 +22,7 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -32,6 +35,8 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.material3.ColorProviders
+import androidx.glance.unit.ColorProvider
 import com.diegodavid.supersave.AppClock
 import com.diegodavid.supersave.MainActivity
 import com.diegodavid.supersave.R
@@ -40,6 +45,27 @@ import com.diegodavid.supersave.data.BudgetRepository
 import com.diegodavid.supersave.data.HomeData
 import com.diegodavid.supersave.data.SuperSaveDatabase
 import com.diegodavid.supersave.ui.formatMoney
+import com.diegodavid.supersave.ui.theme.DarkColors
+import com.diegodavid.supersave.ui.theme.LightColors
+import com.diegodavid.supersave.ui.theme.LightMoneyColors
+import com.diegodavid.supersave.ui.theme.MoneyTone
+import com.diegodavid.supersave.ui.theme.DarkMoneyColors
+import com.diegodavid.supersave.ui.theme.moneyTone
+
+/** The app's own colors instead of the wallpaper's, in light and dark (D42). */
+private val WidgetColors = ColorProviders(light = LightColors, dark = DarkColors)
+
+/** A widget's background and text: green, amber or red like the number on home (D42). */
+private class WidgetTone(val container: ColorProvider, val content: ColorProvider)
+
+private fun widgetTone(home: HomeData?): WidgetTone {
+    val tone = if (home == null) MoneyTone.NEUTRAL else moneyTone(home.week.left, home.week.budget)
+    val light = LightMoneyColors[tone]
+    val dark = DarkMoneyColors[tone]
+    return WidgetTone(ColorProvider(light.container, dark.container), ColorProvider(light.content, dark.content))
+}
+
+private val LocalWidgetTone = staticCompositionLocalOf { widgetTone(null) }
 
 // The sizes the summary widget has a layout for (D32). On a Pixel a cell is about
 // 95 dp wide and 100 dp tall. Glance picks the biggest layout that fits.
@@ -66,12 +92,14 @@ class SuperSaveWidget : GlanceAppWidget() {
         // Phase 2: layout
         provideContent {
             val home = liveHome(repository, first)
+            val tone = widgetTone(home)
             val size = LocalSize.current
-            GlanceTheme {
+            GlanceTheme(WidgetColors) {
+                CompositionLocalProvider(LocalWidgetTone provides tone) {
                 Column(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(GlanceTheme.colors.widgetBackground)
+                        .background(tone.container)
                         .cornerRadius(16.dp)
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                         .clickable(actionStartActivity(MainActivity.intentFor(context, Screen.HOME))),
@@ -97,8 +125,10 @@ class SuperSaveWidget : GlanceAppWidget() {
                             Week(context, home, 30.sp)
                             if (size == FULL) {
                                 Text(
-                                    context.getString(R.string.home_budget_spent, formatMoney(home.week.budget), formatMoney(home.week.spent)),
-                                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                                    if (home.week.spreadCosts > 0) context.getString(
+                                        R.string.budget_three_parts, formatMoney(home.week.budget), formatMoney(home.week.spent), formatMoney(home.week.spreadCosts),
+                                    ) else context.getString(R.string.home_budget_spent, formatMoney(home.week.budget), formatMoney(home.week.spent)),
+                                    style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 12.sp),
                                 )
                             }
                             Spacer(GlanceModifier.height(8.dp))
@@ -112,13 +142,14 @@ class SuperSaveWidget : GlanceAppWidget() {
                                     Spacer(GlanceModifier.height(8.dp))
                                     Text(
                                         message,
-                                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                                        style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 12.sp),
                                         maxLines = 2,
                                     )
                                 }
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -143,12 +174,14 @@ class QuickExpenseWidget : GlanceAppWidget() {
 
         provideContent {
             val home = liveHome(repository, first)
+            val tone = widgetTone(home)
             val icon = LocalSize.current == QUICK_ICON
-            GlanceTheme {
+            GlanceTheme(WidgetColors) {
+                CompositionLocalProvider(LocalWidgetTone provides tone) {
                 Column(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(GlanceTheme.colors.primaryContainer)
+                        .background(tone.container)
                         .cornerRadius(16.dp)
                         .padding(if (icon) 6.dp else 12.dp)
                         .clickable(actionStartActivity(MainActivity.intentFor(context, Screen.EXPENSE))),
@@ -160,7 +193,7 @@ class QuickExpenseWidget : GlanceAppWidget() {
                         Text(
                             text = "+",
                             style = TextStyle(
-                                color = GlanceTheme.colors.onPrimaryContainer,
+                                color = LocalWidgetTone.current.content,
                                 fontSize = 30.sp,
                                 fontWeight = FontWeight.Bold,
                             ),
@@ -168,7 +201,7 @@ class QuickExpenseWidget : GlanceAppWidget() {
                         if (home != null) {
                             Text(
                                 text = formatMoney(home.week.left),
-                                style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = 12.sp),
+                                style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 12.sp),
                                 maxLines = 1,
                             )
                         }
@@ -177,7 +210,7 @@ class QuickExpenseWidget : GlanceAppWidget() {
                     Text(
                         text = context.getString(R.string.quick_widget_action),
                         style = TextStyle(
-                            color = GlanceTheme.colors.onPrimaryContainer,
+                            color = LocalWidgetTone.current.content,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                         ),
@@ -185,9 +218,10 @@ class QuickExpenseWidget : GlanceAppWidget() {
                     if (home != null) {
                         Text(
                             text = context.getString(R.string.quick_widget_left, formatMoney(home.week.left)),
-                            style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = 13.sp),
+                            style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 13.sp),
                         )
                     }
+                }
                 }
             }
         }
@@ -213,7 +247,7 @@ private fun Week(context: Context, home: HomeData, size: TextUnit) {
     Label(context.getString(R.string.left_this_week))
     Text(
         text = formatMoney(home.week.left),
-        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = size, fontWeight = FontWeight.Bold),
+        style = TextStyle(color = LocalWidgetTone.current.content, fontSize = size, fontWeight = FontWeight.Bold),
         maxLines = 1,
     )
 }
@@ -228,16 +262,16 @@ private fun headsUp(context: Context, home: HomeData): String? = when {
 
 @Composable
 private fun Label(text: String) {
-    Text(text, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
+    Text(text, style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 12.sp), maxLines = 1)
 }
 
 @Composable
 private fun Stat(label: String, amount: Long, modifier: GlanceModifier) {
     Column(modifier) {
-        Text(label, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp), maxLines = 1)
+        Text(label, style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 11.sp), maxLines = 1)
         Text(
             formatMoney(amount),
-            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 13.sp, fontWeight = FontWeight.Medium),
             maxLines = 1,
         )
     }
@@ -249,7 +283,7 @@ private fun NotSetUp(context: Context) {
     // the previous draw, and this message gets cut off.
     Text(
         text = context.getString(R.string.widget_no_data),
-        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp),
+        style = TextStyle(color = LocalWidgetTone.current.content, fontSize = 14.sp),
     )
 }
 

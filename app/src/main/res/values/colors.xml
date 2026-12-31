@@ -1,0 +1,4 @@
+<resources>
+    <!-- What shows while the app is starting. Same as background in ui/theme/Color.kt. -->
+    <color name="window_background">#F1F5F3</color>
+</resources>

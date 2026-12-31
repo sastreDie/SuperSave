@@ -1,0 +1,4 @@
+<resources>
+    <!-- Replaces the app's name in the sandbox build only. -->
+    <string name="app_name" translatable="false">SuperSave Test</string>
+</resources>

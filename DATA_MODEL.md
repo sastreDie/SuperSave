@@ -1,10 +1,10 @@
 # Data Model
 
 Status: **v2, approved (D23, D24).**
-Under Nivel 2 (D11) the data model is the team's decision; Claude drafted it.
 
-These are the tables Room stores on the phone. Database **version 4** (v2 added
-`linkedEntryId`, v3 added `reviewed`, v4 added `startedOn`; Room migrates old data automatically).
+These are the tables Room stores on the phone. Database **version 5** (v2 added
+`linkedEntryId`, v3 `reviewed`, v4 `startedOn`, v5 `spreadDays`, `totalAmount`,
+`installments`, `fromPrevious` and `changes`; Room migrates old data automatically).
 
 ---
 
@@ -18,8 +18,8 @@ balance = sum of all transactions (except savings transfers, see below)
 ```
 
 Why:
-- **Correct my balance (D14, D18)** is one row: if the app says ₱2,000 and the
-  bank says ₱1,700, we add `BALANCE_CORRECTION −300`. Nothing is overwritten, and
+- **Correct my balance (D14, D18)** is one row: if the app says $2,000 and the
+  bank says $1,700, we add `BALANCE_CORRECTION −300`. Nothing is overwritten, and
   the history shows when and by how much you corrected.
 - **Starting balance** at setup is just the first correction row.
 - **History, the monthly review (D9) and future charts** come from the same table.
@@ -40,8 +40,8 @@ saved      = sum of SAVINGS_TRANSFER rows       (money set aside)
 spendable  = balance − saved                    (what the budget formula uses)
 ```
 
-**A bug this prevents:** in March we reserve the ₱2,000 savings goal. On Apr 1
-that ₱2,000 is still in the account. If nothing marks it as saved, April's
+**A bug this prevents:** in March we reserve the $2,000 savings goal. On Apr 1
+that $2,000 is still in the account. If nothing marks it as saved, April's
 formula sees it as free money and spreads it over April's weeks, so your
 savings get spent. So at **month close**, the goal plus the surplus (if Keep
 it) becomes a `SAVINGS_TRANSFER` row.
@@ -67,7 +67,8 @@ says "transaction row", it means a `LedgerEntry`.
 | note | String? | "Tacos", "Freelance gig" |
 | incomeId | Long? | which `RecurringIncome` created it, null otherwise |
 | paymentId | Long? | which `FixedPayment` created it (auto-deducted, D15), null otherwise |
-| linkedEntryId | Long? | v2: a `SAVINGS_TRANSFER` that belongs to another row, e.g. the "save it" half of extra money (D31). Edited and removed together with it (D34) |
+| linkedEntryId | Long? | v2: a `SAVINGS_TRANSFER` that belongs to another row: the "save it" half of extra money (D31, positive), or the part of an expense that savings paid (D40, negative). Edited and removed together with it (D34) |
+| spreadDays | Int? | v5: an `EXPENSE` the budget feels over this many days (D39, always 30). null = all in its week |
 
 One-off extra money (D7, D31) = an `INCOME` row with no `incomeId`. If saved, plus a
 linked `SAVINGS_TRANSFER` of the same amount.
@@ -94,6 +95,8 @@ No categories (D23).
 | schedule | Schedule | embedded, see below |
 | note | String? | optional, e.g. "Paid with the BBVA card" |
 | cancelledOn | LocalDate? | D15: null = active. A date instead of deleting, so past deductions keep their link |
+| totalAmount | Long? (cents) | v5: only for a split (D38): the total to pay |
+| installments | Int? | v5: only for a split: how many payments. Both null = goes on until cancelled |
 
 ### `Schedule`: a shared piece embedded in both tables
 You chose separate tables (D23). They can still **share** the schedule: Room's
@@ -112,6 +115,8 @@ date?" logic is written once for `Schedule`, not twice.
 | start | LocalDate | primary key; the week start, or the 1st of the month |
 | end | LocalDate | inclusive |
 | budget | Long (cents) | frozen when created; changed only by corrections (D18) |
+| changes | Long (cents) | v5: how much `budget` changed after it froze: balance corrections and monthly costs added, edited or deleted (D18, D38). Already in `budget`; home shows it as its own line |
+| fromPrevious | Long? (cents) | v5: how much of the budget came from what last week left (+) or overspent (−) (D41). null = first of the month, or unknown |
 
 `weekBudget` = sum of the week's segments. We store them because they're frozen
 (D3), and to compare this week to last week for the messages (D6).
@@ -143,9 +148,10 @@ savings, negative back out.
 Not a table: incomes, starting money and money taken out of savings are spread over
 30 days when the budget is worked out. Nothing extra is stored, so edits in the
 activity log change it automatically.
+Spread costs (D39) use the same math with a minus sign.
 
 ---
 
 ## Why money is `Long` cents, not `Double`
 `0.1 + 0.2` in a `Double` is `0.30000000000000004`. For money that's a real bug.
-₱123.45 is stored as `12345`. We only format it as pesos when displaying it.
+$123.45 is stored as `12345`. We only format it as pesos when displaying it.

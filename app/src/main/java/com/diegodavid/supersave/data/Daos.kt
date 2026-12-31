@@ -31,20 +31,51 @@ interface LedgerDao {
     @Query("SELECT COALESCE(SUM(amount), 0) FROM ledger WHERE type = 'SAVINGS_TRANSFER' AND date < :date")
     suspend fun savedBefore(date: LocalDate): Long
 
-    /** Expenses between two dates (both included), as a positive number. */
-    @Query("SELECT COALESCE(-SUM(amount), 0) FROM ledger WHERE type = 'EXPENSE' AND date BETWEEN :start AND :end")
+    /**
+     * What expenses between two dates (both included) took from the budget, as a positive
+     * number. Spread costs aren't here: the budget feels them day by day (D39). The part of
+     * an expense that savings paid (its negative linked row, D40) is subtracted.
+     */
+    @Query(
+        "SELECT COALESCE(SUM(CASE WHEN type = 'EXPENSE' THEN -amount ELSE amount END), 0) FROM ledger " +
+            "WHERE date BETWEEN :start AND :end AND (" +
+            "(type = 'EXPENSE' AND spreadDays IS NULL) " +
+            "OR (type = 'SAVINGS_TRANSFER' AND amount < 0 AND linkedEntryId IS NOT NULL))"
+    )
     suspend fun spentBetween(start: LocalDate, end: LocalDate): Long
+
+    /** The part of expenses between two dates that savings paid (D40), as a positive number. */
+    @Query(
+        "SELECT COALESCE(-SUM(amount), 0) FROM ledger " +
+            "WHERE type = 'SAVINGS_TRANSFER' AND amount < 0 AND linkedEntryId IS NOT NULL AND date BETWEEN :start AND :end"
+    )
+    suspend fun paidFromSavingsBetween(start: LocalDate, end: LocalDate): Long
+
+    /** Expenses spread over 30 days (D39), dated between two days. */
+    @Query("SELECT * FROM ledger WHERE type = 'EXPENSE' AND spreadDays IS NOT NULL AND date BETWEEN :start AND :end ORDER BY date, id")
+    suspend fun spreadCostsBetween(start: LocalDate, end: LocalDate): List<LedgerEntry>
+
+    /** Fixed payments already deducted between two dates, oldest first. */
+    @Query("SELECT * FROM ledger WHERE type = 'FIXED_PAYMENT' AND date BETWEEN :start AND :end ORDER BY date, id")
+    suspend fun paymentsBetween(start: LocalDate, end: LocalDate): List<LedgerEntry>
 
     /**
      * The activity log on home: every row between two dates, newest first, except the
-     * savings halves of extra money (they're shown as part of their income row).
+     * savings halves of extra money and expenses (they're shown as part of their row).
      */
     @Query("SELECT * FROM ledger WHERE date BETWEEN :start AND :end AND linkedEntryId IS NULL ORDER BY date DESC, id DESC")
     suspend fun activityBetween(start: LocalDate, end: LocalDate): List<LedgerEntry>
 
-    /** Ids of the rows that have a linked savings half (extra money that was saved). */
-    @Query("SELECT linkedEntryId FROM ledger WHERE linkedEntryId IS NOT NULL AND date BETWEEN :start AND :end")
-    suspend fun savedLinksBetween(start: LocalDate, end: LocalDate): List<Long>
+    /**
+     * The savings halves of other rows: positive for extra money that was saved (D31),
+     * negative for the part of an expense that savings paid (D40).
+     */
+    @Query("SELECT * FROM ledger WHERE linkedEntryId IS NOT NULL AND date BETWEEN :start AND :end")
+    suspend fun savingsHalvesBetween(start: LocalDate, end: LocalDate): List<LedgerEntry>
+
+    /** The savings half of row [id], or null. */
+    @Query("SELECT * FROM ledger WHERE linkedEntryId = :id LIMIT 1")
+    suspend fun savingsHalfOf(id: Long): LedgerEntry?
 
     @Query("SELECT * FROM ledger WHERE id = :id")
     suspend fun get(id: Long): LedgerEntry?
@@ -56,13 +87,10 @@ interface LedgerDao {
     @Query("DELETE FROM ledger WHERE id = :id OR linkedEntryId = :id")
     suspend fun deleteWithLinked(id: Long)
 
-    @Query("UPDATE ledger SET amount = :amount WHERE linkedEntryId = :id")
-    suspend fun updateLinkedAmount(id: Long, amount: Long)
-
     /**
      * Money coming in that's spread over 30 days (D36), dated between two days:
      * incomes that weren't saved, starting money, and money taken back out of savings
-     * (negative SAVINGS_TRANSFER rows that aren't the halves of extra money).
+     * (negative SAVINGS_TRANSFER rows that aren't the halves of another row).
      */
     @Query(
         "SELECT * FROM ledger WHERE date BETWEEN :start AND :end AND (" +
@@ -75,6 +103,13 @@ interface LedgerDao {
     /** Dates a fixed payment was already deducted, so it's never deducted twice. */
     @Query("SELECT date FROM ledger WHERE paymentId = :paymentId")
     suspend fun datesForPayment(paymentId: Long): List<LocalDate>
+
+    /** Everything a fixed payment has deducted so far, as a negative number. */
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM ledger WHERE paymentId = :paymentId")
+    suspend fun totalForPayment(paymentId: Long): Long
+
+    @Query("DELETE FROM ledger WHERE paymentId = :paymentId")
+    suspend fun deleteForPayment(paymentId: Long)
 
     /** Dates a recurring income was already added. */
     @Query("SELECT date FROM ledger WHERE incomeId = :incomeId")
@@ -100,6 +135,10 @@ interface FixedPaymentDao {
     /** D15: stop expecting it from [date] on. The row stays so past deductions keep their link. */
     @Query("UPDATE fixed_payments SET cancelledOn = :date WHERE id = :id")
     suspend fun cancel(id: Long, date: LocalDate)
+
+    /** Only for one added by mistake; [cancel] is the usual way to end one. */
+    @Query("DELETE FROM fixed_payments WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 @Dao
@@ -129,16 +168,16 @@ interface SegmentDao {
     @Query("SELECT * FROM segments WHERE start = :start")
     suspend fun get(start: LocalDate): Segment?
 
-    /** Segments that start inside a date range, e.g. last week's. */
-    @Query("SELECT * FROM segments WHERE start BETWEEN :from AND :to ORDER BY start")
-    suspend fun startingBetween(from: LocalDate, to: LocalDate): List<Segment>
-
     /** The first week the app ever calculated: month close starts from its month. */
     @Query("SELECT MIN(start) FROM segments")
     suspend fun earliestStart(): LocalDate?
 
-    /** D18: the one way a frozen budget changes, a balance correction. */
-    @Query("UPDATE segments SET budget = budget + :delta WHERE start = :start")
+    /** The segment that ends on a day, to see what it left for the next one (D41). */
+    @Query("SELECT * FROM segments WHERE `end` = :end ORDER BY start DESC LIMIT 1")
+    suspend fun endingOn(end: LocalDate): Segment?
+
+    /** D18: the one way a frozen budget changes: a balance correction, or a new monthly cost (D38). */
+    @Query("UPDATE segments SET budget = budget + :delta, changes = changes + :delta WHERE start = :start")
     suspend fun addToBudget(start: LocalDate, delta: Long)
 }
 

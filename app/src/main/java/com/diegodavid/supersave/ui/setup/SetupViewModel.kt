@@ -40,6 +40,11 @@ class SetupViewModel(app: Application) : AndroidViewModel(app) {
     var savingsText by mutableStateOf("")
     val incomes = mutableStateListOf<RecurringIncome>()
     val payments = mutableStateListOf<FixedPayment>()
+    /**
+     * An income or cost is being typed. Next is hidden meanwhile: pressed by accident, it
+     * would throw away what was typed.
+     */
+    var adding by mutableStateOf(false)
     var goalText by mutableStateOf("")
     var reviewChoice by mutableStateOf(ReviewChoice.KEEP)
 
@@ -76,6 +81,7 @@ class SetupViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Returns false on the first screen, so the system back button closes the app. */
     fun back(): Boolean {
+        if (adding) { adding = false; return true }
         if (step == SetupStep.WELCOME) return false
         step = SetupStep.entries[step.ordinal - 1]
         return true

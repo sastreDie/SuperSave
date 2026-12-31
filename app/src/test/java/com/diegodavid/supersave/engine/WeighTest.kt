@@ -12,6 +12,16 @@ import java.time.LocalDate
 /** Weigh the payment (D29) and recording what came due (D15). Tests by Claude. Amounts in cents. */
 class WeighTest {
 
+    /** Weighs a cost on the first day of a week with [daysAfterThisWeek] days of the month after it. */
+    private fun weighPayment(
+        amount: Long, leftThisWeek: Long, freeMoneyNow: Long, daysAfterThisWeek: Int,
+        weekBudget: Long = 70_000L, saved: Long = 0L,
+    ): Weighing {
+        val end = LocalDate.of(2026, 12, 31).minusDays(daysAfterThisWeek.toLong())
+        val start = maxOf(end.minusDays(6), LocalDate.of(2026, 12, 1))
+        return weighPayment(amount, weekBudget, leftThisWeek, freeMoneyNow, saved, start, DateRange(start, end))
+    }
+
     @Test
     fun fitsThisWeek() {
         // $700 left, a $250 dinner. Plenty of free money for the month.
@@ -70,6 +80,71 @@ class WeighTest {
         val w = weighPayment(20_000L, leftThisWeek = -5_000L, freeMoneyNow = -40_000L, daysAfterThisWeek = 10)
         assertEquals(20_000L, w.overspend)
         assertEquals(20_000L, w.savingsDip)
+    }
+
+    // ---- FITS, TIGHT, OVER (D39) ----
+
+    @Test
+    fun level_tightIsUnder20PercentOfTheBudget() {
+        // $700 budget: 20% is $140. Exactly $140 left still fits comfortably.
+        assertEquals(WeighLevel.FITS, weighPayment(56_000L, 70_000L, 300_000L, 15).level)
+        assertEquals(WeighLevel.TIGHT, weighPayment(56_001L, 70_000L, 300_000L, 15).level)
+        // It uses every cent: it still fits. One more doesn't.
+        assertEquals(WeighLevel.TIGHT, weighPayment(70_000L, 70_000L, 300_000L, 15).level)
+        assertEquals(WeighLevel.OVER, weighPayment(70_001L, 70_000L, 300_000L, 15).level)
+    }
+
+    @Test
+    fun level_zeroOrNegativeBudget_isAlwaysOver() {
+        assertEquals(WeighLevel.OVER, weighPayment(1L, 0L, 300_000L, 15, weekBudget = 0L).level)
+        assertEquals(WeighLevel.OVER, weighPayment(1L, -5_000L, 300_000L, 15, weekBudget = -5_000L).level)
+    }
+
+    @Test
+    fun options_areOfferedOnlyWhenTheyHelp() {
+        val fits = weighPayment(10_000L, 70_000L, 300_000L, 15, saved = 500_000L)
+        assertNull(fits.spread)
+        assertNull(fits.savings)
+        val tight = weighPayment(65_000L, 70_000L, 300_000L, 15, saved = 500_000L)
+        assertTrue(tight.spread != null)
+        assertNull(tight.savings)
+        val over = weighPayment(100_000L, 70_000L, 300_000L, 15, saved = 500_000L)
+        assertTrue(over.spread != null)
+        assertTrue(over.savings != null)
+        assertNull(weighPayment(100_000L, 70_000L, 300_000L, 15, saved = 0L).savings)
+    }
+
+    @Test
+    fun spreadOption_dec25() {
+        // $1,500 on Fri Dec 25: $50 a day. 3 days this week, 7 this month, $350 a full week.
+        val dec25 = LocalDate.of(2026, 12, 25)
+        val week = DateRange(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27))
+        val s = weighPayment(150_000L, 70_000L, 40_000L, 60_000L, 0L, dec25, week).spread!!
+        assertEquals(15_000L, s.thisWeek)
+        assertEquals(25_000L, s.leftThisWeek)
+        assertEquals(60_000L - 35_000L, s.leftThisMonth)
+        assertEquals(35_000L, s.perWeek)
+        assertEquals(LocalDate.of(2027, 1, 23), s.lastDay)
+    }
+
+    @Test
+    fun savingsOption_coversAllOrWhatThereIs() {
+        val all = weighPayment(100_000L, 70_000L, 300_000L, 15, saved = 250_000L).savings!!
+        assertEquals(SavingsOption(100_000L, 0L, 70_000L, 300_000L, 150_000L), all)
+        val some = weighPayment(100_000L, 70_000L, 300_000L, 15, saved = 60_000L).savings!!
+        assertEquals(SavingsOption(60_000L, 40_000L, 30_000L, 260_000L, 0L), some)
+    }
+
+    @Test
+    fun coveredAfterEdit_cases() {
+        // Fully covered $500, $100 left in savings.
+        assertEquals(30_000L, coveredAfterEdit(50_000L, 50_000L, 30_000L, 10_000L))
+        assertEquals(55_000L, coveredAfterEdit(50_000L, 50_000L, 55_000L, 10_000L))
+        assertEquals(60_000L, coveredAfterEdit(50_000L, 50_000L, 90_000L, 10_000L))
+        // Half covered: changing nothing never takes more from savings, cheaper uses the rest first.
+        assertEquals(30_000L, coveredAfterEdit(50_000L, 30_000L, 50_000L, 999_999L))
+        assertEquals(30_000L, coveredAfterEdit(50_000L, 30_000L, 40_000L, 999_999L))
+        assertEquals(20_000L, coveredAfterEdit(50_000L, 30_000L, 20_000L, 0L))
     }
 
     // ---- dueDates ----

@@ -142,13 +142,4 @@ class MoneyTest {
             cancelledOn = d(2026, 11, 8))
         assertEquals(emptyList<Long>(), paymentsDueIn(listOf(claude), restOfMonth(d(2026, 11, 1))))
     }
-
-    // ---- budgetTrend (D6) ----
-
-    @Test
-    fun budgetTrend_picksTheMessage() {
-        assertEquals(BudgetTrend.UP, budgetTrend(76_086L, 70_000L))
-        assertEquals(BudgetTrend.DOWN, budgetTrend(60_000L, 70_000L))
-        assertEquals(BudgetTrend.SAME, budgetTrend(70_000L, 70_000L))
-    }
 }

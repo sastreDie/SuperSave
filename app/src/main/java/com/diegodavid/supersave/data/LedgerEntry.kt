@@ -25,7 +25,11 @@ data class LedgerEntry(
     // Set when a RecurringIncome / FixedPayment created this entry automatically.
     val incomeId: Long? = null,
     val paymentId: Long? = null,
-    // Database v2: a SAVINGS_TRANSFER that belongs to another row, e.g. the "save it"
-    // half of extra money (D31). Editing or removing that row changes this one too.
+    // Database v2: a SAVINGS_TRANSFER that belongs to another row. Positive: the "save it"
+    // half of extra money (D31). Negative: the part of an expense that savings paid (D40).
+    // Editing or removing that row changes this one too.
     val linkedEntryId: Long? = null,
+    // Database v5: an EXPENSE whose cost is felt over this many days from its date (D39).
+    // Always SPREAD_DAYS today. null = it counts in full in the week it's dated.
+    val spreadDays: Int? = null,
 )

@@ -1,57 +1,80 @@
 package com.diegodavid.supersave.data
 
 import androidx.room.withTransaction
+import com.diegodavid.supersave.AppClock
+import com.diegodavid.supersave.engine.MonthlyPlan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
 
 /**
- * TEMPORARY: fake November 2026 data so the debug screen and the widget have real
- * numbers before the setup screens exist. Delete once setup works. (Claude, Nivel 2.)
+ * TEMPORARY: fake data for the debug buttons. It lives the last two or three months one day
+ * at a time through BudgetRepository, as a person would, so budgets, month closes and
+ * savings are what the app itself would have calculated, whatever day today is.
  */
 object TestData {
-    private fun d(m: Int, day: Int) = LocalDate.of(2026, m, day)
-    // Schedules start on Nov 1: the repository records every occurrence since the anchor (D30).
-    private val novFirst = d(11, 1)
-
     /** Wipes every table. Blocking call, so it runs on a background (IO) thread. */
     suspend fun clear(db: SuperSaveDatabase) = withContext(Dispatchers.IO) { db.clearAllTables() }
 
-    suspend fun load(db: SuperSaveDatabase) {
+    suspend fun load(db: SuperSaveDatabase, today: LocalDate = AppClock.today()) {
         clear(db)
-        db.withTransaction { insertNovember(db) }
+        // One transaction: screens and widgets see it all at once, when it's done.
+        db.withTransaction { live(BudgetRepository(db), today) }
     }
 
-    private suspend fun insertNovember(db: SuperSaveDatabase) {
-        db.settings().save(Settings(monthlySavingsGoal = 200_000L))   // $2,000 goal, Monday weeks
+    /** $20,000 a month in two paychecks, about $6,800 in monthly costs and a $2,000 goal. */
+    private suspend fun live(repository: BudgetRepository, today: LocalDate) {
+        val start = YearMonth.from(today).minusMonths(2).atDay(1)
+        fun monthly(day: Int) = Schedule(ScheduleType.DAY_OF_MONTH, start, dayOfMonth = day)
+        repository.completeSetup(
+            SetupData(
+                weekStart = DayOfWeek.MONDAY,
+                startingBalance = 1_300_000L,
+                startingSavings = 400_000L,
+                incomes = listOf(RecurringIncome(name = "Salary", amount = 1_000_000L, schedule = Schedule(ScheduleType.BIWEEKLY, start))),
+                payments = listOf(
+                    FixedPayment(name = "Rent", amount = 450_000L, schedule = Schedule(ScheduleType.START_OF_MONTH, start)),
+                    FixedPayment(name = "Internet", amount = 50_000L, schedule = monthly(28)),
+                ),
+                monthlySavingsGoal = 200_000L,
+                defaultReviewChoice = ReviewChoice.KEEP,
+            ),
+            start,
+        )
 
-        val rent = db.fixedPayments().insert(FixedPayment(name = "Rent", amount = 300_000L,
-            schedule = Schedule(ScheduleType.START_OF_MONTH, novFirst)))
-        val claude = db.fixedPayments().insert(FixedPayment(name = "Claude", amount = 39_900L,
-            schedule = Schedule(ScheduleType.DAY_OF_MONTH, novFirst, dayOfMonth = 10)))
-        db.fixedPayments().insert(FixedPayment(name = "Internet", amount = 50_000L,
-            schedule = Schedule(ScheduleType.DAY_OF_MONTH, novFirst, dayOfMonth = 28)))
-        val salary = db.recurringIncomes().insert(RecurringIncome(name = "Salary", amount = 600_000L,
-            schedule = Schedule(ScheduleType.BIWEEKLY, novFirst)))
+        val spreadOn = today.minusDays(9)
+        val emergencyOn = today.minusDays(16)
+        var day = start
+        while (day <= today) {
+            repository.currentWeek(day)
+            when (day) {
+                start.plusDays(1) -> {
+                    repository.addMonthlyCost("Claude", MonthlyPlan.EveryMonth(39_900L), start.withDayOfMonth(10), day)
+                    // 12 payments of $583.33, the last one $583.37.
+                    repository.addMonthlyCost("New phone", MonthlyPlan.Split(700_000L, 12), start.withDayOfMonth(5), day)
+                    repository.addMonthlyCost("Laptop", MonthlyPlan.Split(500_000L, 6), start.withDayOfMonth(20), day)
+                }
+                spreadOn -> repository.addExpense(day, 120_000L, "Car repair", ExpensePlan.SPREAD, day)
+                emergencyOn -> repository.addExpense(day, 90_000L, "Dentist", ExpensePlan.FROM_SAVINGS, day)
+            }
+            if (day.dayOfMonth == 6 && day > start.plusMonths(1)) {
+                repository.reviewMonth(YearMonth.from(day).minusMonths(1), keep = true, today = day)
+            }
+            spendingOn(day)?.let { (amount, note) -> repository.addExpense(day, amount, note, today = day) }
+            day = day.plusDays(1)
+        }
+    }
 
-        db.ledger().insertAll(listOf(
-            // Like a normal month (D36): a little old money, plus October's last paycheck,
-            // which is spread over Oct 31 – Nov 29.
-            LedgerEntry(date = d(10, 30), amount = 100_000L, type = EntryType.BALANCE_CORRECTION, note = "Starting balance"),
-            LedgerEntry(date = d(10, 31), amount = 600_000L, type = EntryType.INCOME, incomeId = salary),
-            // Already-due payments and income. The repository would add these by itself (D30);
-            // written here so the data is easy to read.
-            LedgerEntry(date = d(11, 1), amount = -300_000L, type = EntryType.FIXED_PAYMENT, paymentId = rent),
-            LedgerEntry(date = d(11, 10), amount = -39_900L, type = EntryType.FIXED_PAYMENT, paymentId = claude),
-            LedgerEntry(date = d(11, 15), amount = 600_000L, type = EntryType.INCOME, incomeId = salary),
-            LedgerEntry(date = d(11, 3), amount = -45_000L, type = EntryType.EXPENSE, note = "Tacos"),
-            LedgerEntry(date = d(11, 8), amount = -120_000L, type = EntryType.EXPENSE, note = "Groceries"),
-            LedgerEntry(date = d(11, 12), amount = -30_000L, type = EntryType.EXPENSE, note = "Uber"),
-            LedgerEntry(date = d(11, 17), amount = -25_000L, type = EntryType.EXPENSE, note = "Coffee"),
-            LedgerEntry(date = d(11, 19), amount = -60_000L, type = EntryType.EXPENSE, note = "Groceries"),
-            LedgerEntry(date = d(11, 21), amount = -18_000L, type = EntryType.EXPENSE, note = "Snacks"),
-        ))
-        // Last week's frozen budget, so the D6 message has something to compare with.
-        db.segments().insert(Segment(d(11, 9), d(11, 15), 130_000L))
+    /** An ordinary week: about $1,500, with groceries on Saturday. */
+    private fun spendingOn(day: LocalDate): Pair<Long, String>? = when (day.dayOfWeek) {
+        DayOfWeek.MONDAY -> 9_500L to "Coffee"
+        DayOfWeek.TUESDAY -> 14_000L to "Uber"
+        DayOfWeek.WEDNESDAY -> null
+        DayOfWeek.THURSDAY -> 21_000L to "Tacos"
+        DayOfWeek.FRIDAY -> 32_000L to "Movies"
+        DayOfWeek.SATURDAY -> 58_000L to "Groceries"
+        DayOfWeek.SUNDAY -> 15_500L to "Lunch"
     }
 }

@@ -3,11 +3,13 @@ package com.diegodavid.supersave.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,19 +18,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.diegodavid.supersave.R
 import com.diegodavid.supersave.data.ActivityItem
 import com.diegodavid.supersave.data.ActivityKind
+import com.diegodavid.supersave.ui.components.Panel
+import com.diegodavid.supersave.ui.components.QuietButton
+import com.diegodavid.supersave.ui.theme.MoneyTone
+import com.diegodavid.supersave.ui.theme.MoneyType
+import com.diegodavid.supersave.ui.theme.colors
 import kotlin.math.absoluteValue
 
 /**
  * The activity log on home (D34): expenses, incomes, extra money, fixed payments,
  * corrections and money moved to savings, newest first. Tap a line to adjust it.
- * (UI by Claude, Nivel 2.)
  */
 @Composable
 fun ActivityLog(vm: MainViewModel) {
@@ -39,28 +47,13 @@ fun ActivityLog(vm: MainViewModel) {
     if (items.isEmpty()) {
         Text(stringResource(R.string.activity_empty), style = MaterialTheme.typography.bodyMedium)
     }
-    items.forEach { item ->
-        val e = item.entry
-        // Moves to or from savings don't change the balance (D24), so they get no +/−.
-        val sign = when {
-            item.kind == ActivityKind.TO_SAVINGS -> ""
-            e.amount > 0 -> "+"
-            e.amount < 0 -> "−"
-            else -> ""
+    if (items.isNotEmpty()) Panel {
+        items.forEachIndexed { i, item ->
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ActivityRow(item) { editing = item }
         }
-        ListItem(
-            headlineContent = { Text(title(item)) },
-            supportingContent = { Text("${formatDate(e.date)} · ${kindLabel(item)}") },
-            trailingContent = {
-                Text(
-                    sign + formatMoney(e.amount.absoluteValue),
-                    color = if (sign == "+") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                )
-            },
-            modifier = if (item.editable) Modifier.clickable { editing = item } else Modifier,
-        )
     }
-    TextButton(onClick = { vm.showOlderActivity() }) { Text(stringResource(R.string.activity_show_older)) }
+    QuietButton(stringResource(R.string.activity_show_older), { vm.showOlderActivity() })
 
     editing?.let { item ->
         EditEntryDialog(
@@ -71,6 +64,52 @@ fun ActivityLog(vm: MainViewModel) {
         )
     }
 }
+
+@Composable
+private fun ActivityRow(item: ActivityItem, onEdit: () -> Unit) {
+    val e = item.entry
+    // Moves to or from savings don't change the balance (D24), so they get no sign.
+    val sign = when {
+        item.kind == ActivityKind.TO_SAVINGS -> ""
+        e.amount > 0 -> "+"
+        e.amount < 0 -> "-"
+        else -> ""
+    }
+    // Savings are blue and money coming in is green, like everywhere else. Spending has no
+    // color: red would scold every purchase (D6).
+    val color = when {
+        item.kind == ActivityKind.TO_SAVINGS || item.saved -> MoneyTone.SAVINGS.colors.text
+        sign == "+" -> MoneyTone.HEALTHY.colors.text
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (item.editable) Modifier.clickable(onClick = onEdit) else Modifier.semantics(mergeDescendants = true) {})
+            .heightIn(min = 56.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title(item), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "${formatShortDate(e.date)} · ${details(item)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(sign + formatMoney(e.amount.absoluteValue), Modifier.padding(start = 12.dp), style = MoneyType.body, color = color, maxLines = 1)
+    }
+}
+
+/** What kind of line it is, and how it was paid if that wasn't the usual way (D38-D40). */
+@Composable
+private fun details(item: ActivityItem): String = listOfNotNull(
+    kindLabel(item),
+    item.installment?.let { stringResource(R.string.installment_of, it.number, it.of) },
+    if (item.spread) stringResource(R.string.activity_spread) else null,
+    if (item.paidFromSavings > 0) stringResource(R.string.activity_from_savings_part, formatMoney(item.paidFromSavings)) else null,
+).joinToString(" · ")
 
 /** The big text of a line: what the user typed, else the income or payment name, else the kind. */
 @Composable
@@ -84,7 +123,7 @@ private fun kindLabel(item: ActivityItem): String = stringResource(
         ActivityKind.INCOME -> R.string.activity_income
         ActivityKind.FIXED_PAYMENT -> R.string.activity_payment
         ActivityKind.CORRECTION -> R.string.activity_correction
-        ActivityKind.STARTING_MONEY -> R.string.activity_starting
+        ActivityKind.STARTING_MONEY -> if (item.saved) R.string.activity_starting_savings else R.string.activity_starting
         // Negative = money taken back out of savings (a month review changed to Spend it).
         ActivityKind.TO_SAVINGS -> if (item.entry.amount < 0) R.string.activity_from_savings else R.string.activity_to_savings
     }
@@ -113,15 +152,9 @@ private fun EditEntryDialog(
         title = { Text(title(item)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${formatDate(item.entry.date)} · ${kindLabel(item)}", style = MaterialTheme.typography.bodySmall)
+                Text("${formatDate(item.entry.date)} · ${details(item)}", style = MaterialTheme.typography.bodySmall)
                 MoneyField(amountText, { amountText = it }, stringResource(R.string.setup_amount), isError = amount == null)
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(R.string.activity_note)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                InputField(note, { note = it }, stringResource(R.string.activity_note))
                 if (recurring) {
                     Text(stringResource(R.string.activity_recurring_hint), style = MaterialTheme.typography.bodySmall)
                 }

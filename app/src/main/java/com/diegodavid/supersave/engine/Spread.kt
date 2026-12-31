@@ -9,9 +9,17 @@ import java.time.temporal.ChronoUnit
 // the next four weeks and the rest to the last two days: the same amount every day for
 // 30 days, starting the day it arrives, whatever month those days are in.
 
+//
+// A big cost spread over 30 days (D39) is the same thing with a minus sign: a negative
+// amount. Rounding down then takes a cent early instead of late, so the app never shows
+// more money than there is, and the 30 days still add up exactly.
+
 const val SPREAD_DAYS = 30
 
-/** Money that arrived on [date] and is spread over the 30 days starting that day. Cents. */
+/**
+ * Money that arrived on [date] (or, when negative, a cost paid that day) and is spread
+ * over the 30 days starting that day. Cents.
+ */
 data class MoneyIn(val date: LocalDate, val amount: Long)
 
 /**
@@ -30,6 +38,9 @@ fun releasedIn(money: MoneyIn, range: DateRange): Long =
 
 /** The part of [money] that belongs to days after [day]: not spendable yet. */
 fun pendingAfter(money: MoneyIn, day: LocalDate): Long = money.amount - releasedBy(money, day)
+
+/** The last of the 30 days for something dated [date]. */
+fun lastSpreadDay(date: LocalDate): LocalDate = date.plusDays(SPREAD_DAYS - 1L)
 
 fun releasedIn(money: List<MoneyIn>, range: DateRange): Long = money.sumOf { releasedIn(it, range) }
 fun pendingAfter(money: List<MoneyIn>, day: LocalDate): Long = money.sumOf { pendingAfter(it, day) }

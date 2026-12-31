@@ -40,28 +40,19 @@ fun correctionForSegment(difference: Long, daysLeftInSegment: Int, daysLeftInMon
 }
 
 /**
+ * How much of a [difference] found on [today] goes to [segment], the part of the week
+ * today is in (D18). The later segments pick up the rest when they freeze.
+ */
+fun changeForSegment(difference: Long, segment: DateRange, today: LocalDate): Long =
+    correctionForSegment(difference, DateRange(today, segment.end).days, daysLeftInMonth(today))
+
+/**
  * The amounts of fixed payments that fall inside [range], one entry per occurrence
  * (a quincena payment can appear twice). Cancelled payments stop counting from their
- * cancelledOn date. This is the `upcomingPayments` list freeMoney needs.
+ * cancelledOn date, and splits after their last payment (D38). This is the `upcomingPayments` list freeMoney needs.
  */
 fun paymentsDueIn(payments: List<FixedPayment>, range: DateRange): List<Long> {
-    val amounts = mutableListOf<Long>()
-    for (payment in payments) {
-        for (date in occurrencesIn(payment.schedule, range)) {
-            val cancelled = payment.cancelledOn
-            if (cancelled == null || date < cancelled) amounts.add(payment.amount)
-        }
-    }
-    return amounts
-}
-
-/** Which D6 message to show, comparing this week's budget with last week's. */
-enum class BudgetTrend { UP, DOWN, SAME }
-
-fun budgetTrend(thisWeek: Long, lastWeek: Long): BudgetTrend = when {
-    thisWeek > lastWeek -> BudgetTrend.UP
-    thisWeek < lastWeek -> BudgetTrend.DOWN
-    else -> BudgetTrend.SAME
+    return payments.flatMap { paymentOccurrences(it, range) }.map { it.amount }
 }
 
 /** The rest of the month from [today], today included. Used for "still due this month". */

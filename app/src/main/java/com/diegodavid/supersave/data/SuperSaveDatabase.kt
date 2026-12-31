@@ -20,11 +20,18 @@ import androidx.room.TypeConverters
         MonthReview::class,
         Settings::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
-    // v2 adds ledger.linkedEntryId; v3 adds month_reviews.reviewed; v4 adds settings.startedOn. Room writes these
-    // migrations itself from the exported schemas (app/schemas), and existing data is kept.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    // v2 adds ledger.linkedEntryId; v3 adds month_reviews.reviewed; v4 adds settings.startedOn;
+    // v5 adds fixed_payments.totalAmount + installments (D38), ledger.spreadDays (D39) and
+    // segments.fromPrevious + changes (D41). Room writes these migrations itself from the exported
+    // schemas (app/schemas), and existing data is kept.
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class SuperSaveDatabase : RoomDatabase() {

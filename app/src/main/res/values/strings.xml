@@ -33,10 +33,10 @@
     <string name="setup_incomes_empty">No incomes yet.</string>
     <string name="setup_add_income">Add income</string>
 
-    <string name="setup_payments_title">Fixed payments</string>
+    <string name="setup_payments_title">Monthly costs</string>
     <string name="setup_payments_body">Rent, subscriptions, bills: anything you pay on a schedule. SuperSave sets this money aside before working out your budget.</string>
-    <string name="setup_payments_empty">No fixed payments yet.</string>
-    <string name="setup_add_payment">Add payment</string>
+    <string name="setup_payments_empty">No monthly costs yet.</string>
+    <string name="setup_add_payment">Add monthly cost</string>
 
     <string name="setup_name">Name</string>
     <string name="setup_amount">Amount</string>
@@ -69,7 +69,7 @@
     <!-- Home -->
     <string name="home_week">%1$s – %2$s</string>
     <string name="home_budget_spent">Budget %1$s · spent %2$s</string>
-    <string name="expense_button">Check &amp; record an expense</string>
+    <string name="expense_button">Record a cost</string>
     <string name="extra_button">Extra money</string>
     <string name="stat_week_short">This week</string>
     <string name="stat_month">Left this month</string>
@@ -83,23 +83,19 @@
     <string name="activity_extra">Extra money</string>
     <string name="activity_extra_saved">Extra money · saved</string>
     <string name="activity_income">Income</string>
-    <string name="activity_payment">Fixed payment</string>
+    <string name="activity_payment">Monthly cost</string>
     <string name="activity_correction">Balance correction</string>
     <string name="activity_to_savings">Moved to savings</string>
     <string name="activity_note">Note</string>
     <string name="activity_recurring_hint">This only changes this one time. To change it every time, edit it in Settings. If it didn\'t happen, set it to 0.</string>
 
     <!-- Weigh the payment (D29) -->
-    <string name="weigh_title">Check &amp; record an expense</string>
-    <string name="weigh_after_note">After paying it.</string>
-    <string name="weigh_body">Type what it costs to see how it fits your budget before you pay.</string>
+    <string name="weigh_title">Record a cost</string>
     <string name="weigh_amount">How much is it?</string>
     <string name="weigh_note">What is it? (optional)</string>
-    <string name="weigh_skip">Not now</string>
-    <string name="weigh_register">Record expense</string>
+    <string name="weigh_register">Record it</string>
     <string name="weigh_fits">It fits! You\'d still have %1$s left this week.</string>
     <string name="weigh_over">That\'s %1$s more than you have left this week.</string>
-    <string name="weigh_spread">The extra is spread over the rest of the month: each week gets about %1$s less.</string>
     <string name="weigh_last_week">This is the last week of the month, so the extra comes out of this month\'s savings.</string>
     <string name="weigh_savings_dip">It would use %1$s of your savings goal.</string>
 
@@ -172,4 +168,90 @@
     <string name="left_this_week">Left this week</string>
     <string name="payday_badge">Pay day this week!</string>
     <string name="payment_due_badge">Payment due this week: %1$s</string>
+
+    <!-- Redesign: shared components -->
+    <string name="meter_left">Left</string>
+    <string name="meter_over">Over</string>
+    <string name="meter_budget">Budget %1$s</string>
+    <string name="hold_hint">Keep holding until it fills up.</string>
+    <string name="hold_dialog_title">Are you sure?</string>
+    <string name="hold_dialog_confirm">Yes, go ahead</string>
+
+    <!-- Costs and breakdowns (D38-D41) -->
+    <string name="cost_once">One time</string>
+    <string name="cost_monthly">Every month</string>
+    <string name="cost_split">Split up</string>
+    <string name="cost_this">This cost</string>
+    <string name="cost_total_label">How much in total?</string>
+    <string name="cost_how_many_months">Over how many months?</string>
+    <string name="cost_other_months">Other</string>
+    <string name="cost_name">What is it?</string>
+    <string name="cost_unnamed_monthly">Monthly cost</string>
+    <string name="cost_first_today">First payment: today</string>
+    <string name="cost_first_on">First payment: %1$s</string>
+    <string name="cost_add_monthly">Add monthly cost</string>
+    <string name="cost_add_split">Add payments</string>
+    <string name="cost_record_spread">Record and spread it</string>
+    <string name="cost_tight">It fits, but it leaves %1$s for the rest of the week.</string>
+    <string name="cost_how_to_pay">How do you want to cover it?</string>
+    <string name="cost_spread_title">Spread it over 30 days</string>
+    <string name="cost_spread_detail">About %1$s a week, until %2$s</string>
+    <string name="cost_this_week_title">All from this week</string>
+    <string name="cost_this_week_fits">The next weeks stay the same</string>
+    <string name="cost_this_week_over">Then each week this month gets about %1$s less</string>
+    <string name="cost_not_enough_cash">You have %1$s outside your savings. Paying this today means touching money you saved.</string>
+    <string name="cost_emergency_link">It\'s an emergency</string>
+    <string name="cost_each_month">Each month</string>
+    <string name="cost_until_stopped">Until you stop it in Settings</string>
+    <string name="cost_until">Until %1$s</string>
+    <string name="cost_until_last">Until %1$s. The last one is %2$s</string>
+    <string name="cost_less_per_week">From each week</string>
+    <string name="cost_less_per_week_detail">About this much less to spend</string>
+    <string name="cost_all_monthly">With this one, your monthly costs come to %1$s a month.</string>
+    <string name="cost_starts_next_month">It starts next month, so this month stays the same.</string>
+    <string name="savings_title">Use your savings?</string>
+    <string name="savings_would_be">Your savings would be</string>
+    <string name="savings_now">You have %1$s saved now.</string>
+    <string name="savings_body">This is here for real emergencies. This week\'s budget won\'t feel what your savings pay.</string>
+    <string name="savings_not_enough">Your savings can pay %1$s of the %2$s. The other %3$s comes out of this week.</string>
+    <string name="savings_spread_instead">Spread it over 30 days instead</string>
+    <string name="savings_hold">Hold to use %1$s of savings</string>
+    <string name="savings_dialog">This takes %1$s out of your savings and leaves %2$s.</string>
+    <string name="budget_week">Budget</string>
+    <string name="budget_spent">Spent</string>
+    <string name="budget_spread">Spread costs</string>
+    <string name="budget_spread_detail">Part of %1$s, until %2$s</string>
+    <string name="budget_from_last_week_up">%1$s more thanks to last week</string>
+    <string name="budget_from_last_week_down">%1$s less after last week</string>
+    <string name="budget_paid_from_savings">Your savings paid another %1$s.</string>
+    <string name="budget_three_parts">Budget %1$s · spent %2$s · spread %3$s</string>
+    <string name="home_per_day">That\'s about %1$s a day until %2$s.</string>
+    <string name="home_last_day">That\'s for today.</string>
+    <string name="home_all_used">You\'ve used all of this week\'s budget.</string>
+    <string name="home_over">You\'re past this week\'s budget. The weeks ahead will even it out.</string>
+    <string name="month_title">This month</string>
+    <string name="month_money">Money for this month</string>
+    <string name="month_still_due">%1$s still to pay</string>
+    <string name="month_goal">Savings goal</string>
+    <string name="month_paid_on">Paid %1$s</string>
+    <string name="month_due_on">Due %1$s</string>
+    <string name="installment_of">%1$d of %2$d</string>
+    <string name="account_title">In your account</string>
+    <string name="account_body">Everything, savings included.</string>
+    <string name="activity_spread">spread over 30 days</string>
+    <string name="activity_from_savings_part">%1$s from savings</string>
+    <string name="settings_split_progress">%1$d of %2$d paid · %3$s to go</string>
+    <string name="settings_split_done">All %1$d paid</string>
+    <plurals name="savings_refill">
+        <item quantity="one">Saving %1$s a month, it takes about a month to get it back.</item>
+        <item quantity="other">Saving %1$s a month, it takes about %2$d months to get it back.</item>
+    </plurals>
+    <string name="activity_starting_savings">Savings you already had</string>
+    <string name="budget_changes">Changes this week</string>
+    <string name="budget_changes_detail">Monthly costs and balance corrections</string>
+    <string name="month_goal_partial">Only the days since you started. The full goal is %1$s</string>
+    <string name="cost_pick_months">Choose how many months</string>
+    <string name="settings_stop_split_body">SuperSave won\'t set money aside for it anymore, but you\'d still owe %1$s.</string>
+    <string name="settings_delete_mistake">I added it by mistake: delete it and its payments</string>
+    <string name="home_month_ends">The month ends today. Tomorrow starts a new budget.</string>
 </resources>

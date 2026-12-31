@@ -1,18 +1,7 @@
 package com.diegodavid.supersave.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,14 +10,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.diegodavid.supersave.R
+import com.diegodavid.supersave.ui.components.MessageBanner
+import com.diegodavid.supersave.ui.components.PrimaryButton
+import com.diegodavid.supersave.ui.components.ScreenScaffold
+import com.diegodavid.supersave.ui.theme.MoneyTone
 import kotlin.math.absoluteValue
 
 /**
  * "Correct my balance" (D14, D18): type the real bank balance; the difference counts
- * right away, this week included. (UI by Claude, Nivel 2.)
+ * right away, this week included.
  */
 @Composable
 fun CorrectBalanceScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifier = Modifier) {
@@ -37,37 +29,39 @@ fun CorrectBalanceScreen(vm: MainViewModel, onDone: () -> Unit, modifier: Modifi
     var text by rememberSaveable { mutableStateOf("") }
     val real = parseMoney(text)
 
-    Column(modifier.fillMaxSize().imePadding().padding(16.dp)) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            ScreenTitle(stringResource(R.string.correct_title), stringResource(R.string.correct_body))
-            Text(stringResource(R.string.correct_tracked, formatMoney(tracked)), style = MaterialTheme.typography.titleMedium)
-            MoneyField(
-                value = text,
-                onValueChange = { text = it },
-                label = stringResource(R.string.correct_label),
-                isError = text.isNotBlank() && real == null,
-            )
-            if (real != null) {
-                val diff = real - tracked
-                Text(
-                    when {
-                        diff > 0 -> stringResource(R.string.correct_more, formatMoney(diff))
-                        diff < 0 -> stringResource(R.string.correct_less, formatMoney(diff.absoluteValue))
-                        else -> stringResource(R.string.correct_same)
-                    }
-                )
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            OutlinedButton(onClick = onDone) { Text(stringResource(android.R.string.cancel)) }
-            Spacer(Modifier.weight(1f))
-            Button(
+    ScreenScaffold(
+        title = stringResource(R.string.correct_title),
+        onBack = onDone,
+        modifier = modifier,
+        actions = {
+            PrimaryButton(
+                stringResource(R.string.correct_save),
                 onClick = { vm.correctBalance(real!!); onDone() },
+                modifier = Modifier.fillMaxWidth(),
                 enabled = real != null && real != tracked,
-            ) { Text(stringResource(R.string.correct_save)) }
+            )
+        },
+    ) {
+        BodyText(stringResource(R.string.correct_body))
+        Text(stringResource(R.string.correct_tracked, formatMoney(tracked)), style = MaterialTheme.typography.titleMedium)
+        MoneyField(
+            value = text,
+            onValueChange = { text = it },
+            label = stringResource(R.string.correct_label),
+            isError = text.isNotBlank() && real == null,
+            big = true,
+        )
+        if (real != null) {
+            val diff = real - tracked
+            // Less money than expected is news, not a mistake: it stays neutral (D6).
+            MessageBanner(
+                when {
+                    diff > 0 -> stringResource(R.string.correct_more, formatMoney(diff))
+                    diff < 0 -> stringResource(R.string.correct_less, formatMoney(diff.absoluteValue))
+                    else -> stringResource(R.string.correct_same)
+                },
+                tone = if (diff < 0) MoneyTone.NEUTRAL else MoneyTone.HEALTHY,
+            )
         }
     }
 }

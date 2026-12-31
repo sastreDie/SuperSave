@@ -61,4 +61,24 @@ class SpreadTest {
         val without = freezeSegmentBudget(segment, 200_000L, 0L, emptyList(), 0L)
         assertEquals(without, withPending)
     }
+
+    // ---- Spread costs (D39): the same with a minus sign ----
+
+    @Test
+    fun cost_takesTheOddCentsEarly_andAddsUpExactly() {
+        // $100 over 30 days is 3.333...: the first day takes $3.34, never less than its share.
+        val cost = MoneyIn(d(11, 25), -10_000L)
+        assertEquals(-334L, releasedIn(cost, DateRange(d(11, 25), d(11, 25))))
+        assertEquals(-10_000L, (0L..29L).sumOf { d(11, 25).plusDays(it).let { day -> releasedIn(cost, DateRange(day, day)) } })
+        assertEquals(d(12, 24), lastSpreadDay(d(11, 25)))
+        assertEquals(0L, pendingAfter(cost, d(12, 24)))
+    }
+
+    @Test
+    fun cost_eachMonthPaysItsOwnDays() {
+        val cost = MoneyIn(d(11, 25), -150_000L)
+        assertEquals(-30_000L, releasedIn(cost, DateRange(d(11, 1), d(11, 30))))
+        assertEquals(-120_000L, releasedIn(cost, DateRange(d(12, 1), d(12, 31))))
+        assertEquals(-120_000L, pendingAfter(cost, d(11, 30)))
+    }
 }

@@ -3,18 +3,16 @@ package com.diegodavid.supersave.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,13 +35,20 @@ import com.diegodavid.supersave.data.Schedule
 import com.diegodavid.supersave.data.ScheduleType
 import com.diegodavid.supersave.engine.DateRange
 import com.diegodavid.supersave.engine.occurrencesIn
+import com.diegodavid.supersave.ui.components.AnimatedMoney
+import com.diegodavid.supersave.ui.components.Panel
+import com.diegodavid.supersave.ui.components.PrimaryButton
+import com.diegodavid.supersave.ui.components.QuietButton
+import com.diegodavid.supersave.ui.components.SecondaryButton
+import com.diegodavid.supersave.ui.components.SuperIcons
+import com.diegodavid.supersave.ui.theme.MoneyType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
  * The form for one recurring income or fixed payment: name, amount, schedule (D8).
- * Used by setup (to add) and by settings (to add or edit). (UI scaffolding by Claude.)
+ * Used by setup (to add) and by settings (to add or edit).
  *
  * [firstDate]: the first day it can count from; it becomes the schedule's anchorDate,
  * so nothing before it is ever recorded twice. Setup passes tomorrow (D28), settings today.
@@ -78,15 +84,9 @@ fun RecurringItemForm(
     }
     val valid = name.isNotBlank() && amount != null && schedule != null
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(R.string.setup_name)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+    Panel {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            InputField(name, { name = it }, stringResource(R.string.setup_name))
             MoneyField(
                 value = amountText,
                 onValueChange = { amountText = it },
@@ -94,43 +94,43 @@ fun RecurringItemForm(
                 isError = amountText.isNotBlank() && amount == null,
             )
 
-            Text(stringResource(R.string.setup_how_often), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.setup_how_often), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleSmall)
             Column(Modifier.selectableGroup()) {
                 ScheduleType.entries.forEach { t -> RadioRow(scheduleTypeLabel(t), type == t) { type = t } }
             }
 
             when (type) {
                 ScheduleType.EVERY_N_DAYS -> {
-                    OutlinedTextField(
+                    InputField(
                         value = everyNText,
                         onValueChange = { everyNText = it.filter(Char::isDigit) },
-                        label = { Text(stringResource(R.string.setup_every_n_label)) },
+                        label = stringResource(R.string.setup_every_n_label),
                         isError = everyNText.isNotBlank() && everyN == null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedButton(onClick = { pickingDate = true }) {
-                        Text(stringResource(R.string.setup_next_date, formatDate(nextDate)))
-                    }
+                    SecondaryButton(
+                        stringResource(R.string.setup_next_date, formatDate(nextDate)),
+                        onClick = { pickingDate = true },
+                        icon = SuperIcons.Calendar,
+                    )
                 }
-                ScheduleType.DAY_OF_MONTH -> OutlinedTextField(
+                ScheduleType.DAY_OF_MONTH -> InputField(
                     value = dayText,
                     onValueChange = { dayText = it.filter(Char::isDigit) },
-                    label = { Text(stringResource(R.string.setup_day_of_month_label)) },
+                    label = stringResource(R.string.setup_day_of_month_label),
                     isError = dayText.isNotBlank() && day == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
                 )
                 else -> {}
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) }
-                Button(onClick = { onSave(name.trim(), amount!!, schedule!!) }, enabled = valid) {
-                    Text(saveText)
-                }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                QuietButton(stringResource(android.R.string.cancel), onCancel)
+                PrimaryButton(saveText, onClick = { onSave(name.trim(), amount!!, schedule!!) }, enabled = valid)
             }
         }
     }
@@ -191,4 +191,21 @@ fun scheduleSummary(schedule: Schedule): String = when (schedule.type) {
     }
     ScheduleType.DAY_OF_MONTH -> stringResource(R.string.schedule_day_of_month_summary, schedule.dayOfMonth ?: 0)
     else -> scheduleTypeLabel(schedule.type)
+}
+
+/**
+ * An income or payment in a list: name and amount on top, when it happens below, and
+ * [actions] (text buttons) at the end. Used by setup and settings.
+ */
+@Composable
+fun RecurringItemRow(name: String, amount: Long, schedule: Schedule, actions: @Composable RowScope.() -> Unit) {
+    Panel {
+        Row(Modifier.fillMaxWidth()) {
+            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            AnimatedMoney(amount, Modifier.padding(start = 12.dp), style = MoneyType.body, align = Alignment.End)
+        }
+        BodyText(scheduleSummary(schedule))
+        // The buttons bring their own space, so pull them to the panel's edge.
+        Row(Modifier.fillMaxWidth().offset(x = 12.dp, y = 8.dp), horizontalArrangement = Arrangement.End, content = actions)
+    }
 }

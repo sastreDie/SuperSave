@@ -94,6 +94,9 @@ the money formulas simple and asked Claude to write them (`segmentBudget`,
 spend his hands-on time on the technical part, starting with the **widget**,
 which he will write himself with Claude explaining.
 
+**Retired (Dec 31):** SuperSave is no longer a school project; it's Diego's own app.
+The Nivel 2 rule and the AI log (`AI_USAGE.md`) no longer apply. This document stays.
+
 ### D12. The budget is always weekly; the month is the goal (Diego)
 The calendar month is the planning horizon: savings goal, fixed payments and
 the review (D9) are monthly. But the user only ever sees a **weekly** budget,
@@ -179,7 +182,7 @@ are, in an informative tone (D6).
 
 ### D26. Money divisions round down (Claude, accepted by Diego)
 Splitting money across days leaves fractions of a cent. They always round
-**down**: ₱760.869 → ₱760.86, and −₱233.333 → −₱233.34. The leftover cents stay
+**down**: $760.869 → $760.86, and −$233.333 → −$233.34. The leftover cents stay
 in free money, so the app never shows more money than there really is.
 
 ### D27. Money dated on a segment's first day counts in the next segment (Claude, to confirm)
@@ -193,7 +196,7 @@ start, so opening the app on Wednesday gives the same budget as on Monday.
 
 ### D28. Setup dates the starting balance so the first week isn't empty (Claude, to confirm)
 Because of D27, a balance dated today wouldn't count until the next segment, so
-setting up on a Wednesday would give a ₱0 week. Setup instead dates the starting
+setting up on a Wednesday would give a $0 week. Setup instead dates the starting
 balance the day **before** the current segment starts, so this week freezes with
 it. Incomes and payments added during setup start counting **from tomorrow**
 (`anchorDate` = tomorrow): anything due today or earlier is assumed to be already
@@ -298,8 +301,8 @@ in counts **the day the app records it**, split into 30 equal daily shares start
 that day, whatever month those days fall in:
 - recurring paydays (D30), extra money you spend (D31), money taken back out of
   savings by a month review (D21), and the starting money at setup.
-- ₱10,000 on a Sunday: that Sunday gets ₱333.33, each of the next four weeks
-  ₱2,333.33, and the 30th day the rest (₱333.34). Rounded down on the running total,
+- $10,000 on a Sunday: that Sunday gets $333.33, each of the next four weeks
+  $2,333.33, and the 30th day the rest ($333.34). Rounded down on the running total,
   so the 30 days always add up exactly (D26).
 - A week's budget = its frozen base (D3: bills and the goal set aside, D5 leftovers
   and overspending spread over the rest of the month) + its days' share of money
@@ -316,9 +319,86 @@ Replaces D4, D19, D27 and D28. Spreading over the rest of the month instead was
 considered: a payday on the 28th would get squeezed into 3 days.
 
 ### D37. In the setup month the savings goal counts only from setup (Claude, to confirm)
-Setting up on Nov 22 with a ₱1,000 goal asks for ₱1,000 × 9/30 = ₱300 in November,
+Setting up on Nov 22 with a $1,000 goal asks for $1,000 × 9/30 = $300 in November,
 then the full goal from December. Without this, the whole month's goal came out of
 the few days left and the first week started negative.
+
+### D38. One place for every cost: one-time or monthly (Diego)
+Monthly costs being registered somewhere else than normal costs felt strange. The
+expense screen now does both. One-time stays the default and needs **no extra steps**:
+amount, then record. One switch turns the cost into a monthly one, in two versions:
+- **Every month:** a set amount, until it's stopped (a subscription, rent).
+- **Split a total:** a total divided over N months (e.g. meses sin intereses). Each
+  payment is total ÷ N rounded down (D26); the last one takes the leftover cents, so
+  they add up exactly. It ends by itself.
+
+Both are stored as `FixedPayment` rows, so they're recorded and set aside like before
+(D15, D30). The first payment is today unless another date is picked. (Details by
+Claude, to confirm:) registering one here counts right away: what's due this month is
+spread over the days left in the month, this week included, like a correction (D18).
+Settings still lists them, to edit or stop, and still has the rarer schedules (D8).
+The terms of a split (total, months, dates) can't be edited afterwards, only its name:
+changing them halfway would leave payments that no longer add up. Stop it and add it again.
+Changing what a payment actually cost in the activity log moves this week's budget by the
+difference at once (D18). One added by mistake can be deleted from Settings > Stop, and
+then its payments disappear too, as if it had never been there.
+
+### D39. Too big for this week? Spread it over 30 days (Diego)
+When a one-time cost doesn't fit this week, or leaves less than 20% of the week's
+budget (threshold by Claude), the screen offers to **spread** it: 1/30 a day for 30
+days starting on its date, crossing into next month if needed. It's the mirror image
+of D36 (money in), and uses the same math with a minus sign. Spreading over the rest
+of the calendar month was rejected: on the 25th there's almost nothing to spread over.
+The money leaves the balance at once; only the budget feels it slowly.
+- For small costs in a tight week the offer stays hidden (under 10% of the week's budget),
+  or every coffee would come with a payment plan.
+- Because the whole amount leaves the account that day, the screen warns when there isn't
+  that much outside savings: paying would really touch saved money.
+
+### D40. Emergencies can use savings, as a last resort (Diego)
+A one-time cost that doesn't fit the week can be paid from the savings bucket (D24).
+It's deliberately hard to reach: a quiet link, only when the cost is over budget, then
+a screen showing what savings would lose, and a confirmation that takes effort. It
+never takes more than the bucket has; the rest counts in this week. Informative, not
+scolding (D6).
+The savings screen says how many months of the savings goal it takes to get it back, and
+spreading over 30 days is the big button; using savings is a 2-second hold.
+Editing the cost later keeps savings paying their part; removing it gives the money back.
+
+### D41. Breakdowns that add up (Diego asked; details by Claude)
+- **This week** = budget at the start of the week ± changes this week (monthly costs added,
+  balance corrections) − spent − this week's part of spread costs = left.
+- **This month** = monthly costs (paid and still due) + savings goal + spent + spread
+  costs' part of this month + left.
+Every line is visible on home and the lines always add up to the total.
+"From last week" shows how much this week's budget changed because of what was left
+(or overspent) last week (D5).
+It's stored when the week freezes, so editing last week later doesn't rewrite it, and it's
+missing in the first week of a month and in weeks frozen before v5.
+Each line of the breakdown has the same color and pattern as its part of the meter: solid =
+left (or over), plain = spent, dots = spread costs, stripes = the cost being checked.
+
+### D42. SuperSave's own colors and motion (Diego)
+Fixed colors instead of the wallpaper's, because they carry meaning: green = healthy,
+amber = getting tight, soft red = over, and a separate color for savings. Always with
+words or an icon too, never color alone. Small animations: money counting down while a
+cost is typed, savings counting up, and the week's budget rising when last week left
+money over. They respect Android's "remove animations" setting.
+- **Color only talks about money.** Buttons and backgrounds are quiet (dark green ink on
+  pale grey-green), so green, amber, red and blue always mean something. Spending has no
+  color in the activity log: a red line for every coffee would scold (D6).
+- **The meter is a fuel gauge:** what's left sits on the left and drains as costs use it.
+- The "budget went up" and "savings went up" flourishes play once per change, not on
+  every visit. The same gain is always written in words too.
+- Widgets take the same colors: their background is green, amber or red with the week.
+- Colors live in `ui/theme/Color.kt`; `PaletteTest` checks that text stays readable
+  (contrast 4.5:1 for text, 3:1 for bars and icons), in light and dark.
+
+### Testing without a phone
+`gradlew testDebugUnitTest` also draws the screens on the computer (Robolectric and
+Roborazzi) in light, dark, and Spanish with big text on a narrow phone. The pictures are
+in `app/build/screenshots`. For a real phone, `gradlew installSandbox` installs
+"SuperSave Test" next to the real app, with its own separate data.
 
 ---
 
@@ -346,9 +426,9 @@ On a balance correction (D18):
 segmentBudget += difference × (days left in this segment ÷ days left in the month)
 ```
 
-Example: ₱3,000 free on Nov 1 (30 days). A full 7-day week gets
-3,000 × 7 ÷ 30 = **₱700**. Spend only ₱500, and next week the free money is
-₱2,500 over 23 days → 2,500 × 7 ÷ 23 = **₱761**, which shows "Good job!" (D6).
+Example: $3,000 free on Nov 1 (30 days). A full 7-day week gets
+3,000 × 7 ÷ 30 = **$700**. Spend only $500, and next week the free money is
+$2,500 over 23 days → 2,500 × 7 ÷ 23 = **$761**, which shows "Good job!" (D6).
 That is D5 working by itself.
 
 ---
