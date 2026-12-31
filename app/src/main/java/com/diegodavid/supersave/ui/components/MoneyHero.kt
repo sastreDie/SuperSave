@@ -25,6 +25,8 @@ import com.diegodavid.supersave.ui.theme.moneyTone
  *
  * [supporting] says in words what the color says. [rise] plays the going-up flourish.
  * [content] goes under the number, usually a [BudgetMeter]. [startFrom]: see [AnimatedMoney].
+ * [change]: also shows the difference with another amount, see [ChangeLabel]. Pass it always
+ * or never: it makes room for itself.
  */
 @Composable
 fun MoneyHero(
@@ -36,6 +38,7 @@ fun MoneyHero(
     rise: Rise? = null,
     startFrom: Long? = null,
     numberStyle: TextStyle = MoneyType.hero,
+    change: MoneyChange? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val container by animateColorAsState(tone.colors.container, label = "hero container")
@@ -47,7 +50,8 @@ fun MoneyHero(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column {
-                    Text(label, style = MaterialTheme.typography.titleMedium)
+                    if (change != null) ChangeLabel(label, cents, change)
+                    else Text(label, style = MaterialTheme.typography.titleMedium)
                     AnimatedMoney(cents, Modifier.fillMaxWidth(), style = numberStyle, startFrom = startFrom)
                 }
                 if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyLarge)

@@ -55,13 +55,13 @@ private class MoneyCounter(initial: Long) {
             return if (p >= 1f) to else from + ((to - from) * p.toDouble()).toLong()
         }
 
-    suspend fun countTo(target: Long) {
+    suspend fun countTo(target: Long, millis: Int) {
         if (target == to && progress.value >= 1f) return
         val now = shown
         progress.snapTo(0f)
         from = now
         to = target
-        progress.animateTo(1f, tween(MONEY_MILLIS, easing = FastOutSlowInEasing))
+        progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing))
     }
 }
 
@@ -76,6 +76,7 @@ private class MoneyCounter(initial: Long) {
  * [startFrom]: count from this amount the first time it appears (e.g. 0 on the month review).
  * [showPlus]: "+$120.00" for money coming in.
  * [align]: which side the number sticks to while its width changes.
+ * [millis]: how long the count takes.
  */
 @Composable
 fun AnimatedMoney(
@@ -86,13 +87,14 @@ fun AnimatedMoney(
     align: Alignment.Horizontal = Alignment.Start,
     showPlus: Boolean = false,
     startFrom: Long? = null,
+    millis: Int = MONEY_MILLIS,
 ) {
     // Saved, so turning the phone doesn't replay the count.
     var started by rememberSaveable { mutableStateOf(startFrom == null) }
     val counter = remember { MoneyCounter(if (started) cents else startFrom ?: cents) }
     LaunchedEffect(cents) {
         started = true
-        counter.countTo(cents)
+        counter.countTo(cents, millis)
     }
 
     fun format(value: Long) = (if (showPlus && value > 0) "+" else "") + formatMoney(value)

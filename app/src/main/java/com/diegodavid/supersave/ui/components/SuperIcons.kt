@@ -24,6 +24,8 @@ object SuperIcons {
     val Savings by icon("M12 3V12 M8 8.5L12 12.5L16 8.5 M4 12V18A2 2 0 0 0 6 20H18A2 2 0 0 0 20 18V12")
     /** Going up. */
     val Up by icon("M12 19V5 M6 11L12 5L18 11")
+    /** Going down. */
+    val Down by icon("M12 5V19 M6 13L12 19L18 13")
     /** A cost spread over several weeks. */
     val Spread by icon("M4 6H20 M4 12H9 M11.5 12H14.5 M17 12H20 M4 18H6 M9 18H11 M14 18H16 M19 18H20")
     /** Something bought. */

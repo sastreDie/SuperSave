@@ -394,6 +394,17 @@ money over. They respect Android's "remove animations" setting.
 - Colors live in `ui/theme/Color.kt`; `PaletteTest` checks that text stays readable
   (contrast 4.5:1 for text, 3:1 for bars and icons), in light and dark.
 
+### D43. Week, month and savings show how much they change (Diego)
+When one of these numbers changes, it counts to the new value and the difference appears
+for a moment in the block's top right corner: green up arrow and +$120, or red down arrow
+and -$120. Its room is always reserved, so nothing moves. Only the difference turns red;
+the number keeps its own color.
+- While typing a cost, the difference is the total since the starting value, and waits for
+  a 0.6 s pause (Claude). Going back to the starting value shows nothing.
+- Paying from savings feels different on purpose: savings count down more slowly and the
+  difference stays instead of fading.
+- With "remove animations" the numbers jump, and the difference shows and goes without fading.
+
 ### Testing without a phone
 `gradlew testDebugUnitTest` also draws the screens on the computer (Robolectric and
 Roborazzi) in light, dark, and Spanish with big text on a narrow phone. The pictures are
