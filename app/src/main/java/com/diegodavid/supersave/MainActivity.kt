@@ -43,7 +43,7 @@ enum class Screen { HOME, EXPENSE, EXTRA, CORRECT, SETTINGS, REVIEW }
  */
 class MainActivity : ComponentActivity() {
 
-    /** A screen a widget asked for (e.g. the quick-expense widget opens EXPENSE). */
+    /** A screen the widget asked for (its plus opens EXPENSE). */
     private val requested: MutableState<Screen?> = mutableStateOf(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_SCREEN = "screen"
 
-        /** An Intent that opens the app on [screen]. Used by the widgets. */
+        /** An Intent that opens the app on [screen]. Used by the widget. */
         fun intentFor(context: Context, screen: Screen): Intent =
             Intent(context, MainActivity::class.java)
                 .putExtra(EXTRA_SCREEN, screen.name)

@@ -64,13 +64,9 @@
     </plurals>
 
     <string name="home_week">%1$s – %2$s</string>
-    <string name="home_budget_spent">Presupuesto %1$s · gastado %2$s</string>
     <string name="expense_button">Registrar un gasto</string>
     <string name="extra_button">Dinero extra</string>
     <string name="stat_week_short">Esta semana</string>
-    <string name="stat_month">Queda este mes</string>
-    <string name="stat_balance">Saldo</string>
-    <string name="stat_saved">Ahorrado</string>
     <string name="activity_title">Actividad</string>
     <string name="activity_empty">Aún no hay nada en el último mes.</string>
     <string name="activity_show_older">Ver anteriores</string>
@@ -135,12 +131,10 @@
     <string name="setup_for_spending">Los otros %1$s se reparten en los próximos 30 días, como un pago.</string>
     <string name="activity_starting">Dinero inicial</string>
 
-    <string name="widget_label">Resumen de SuperSave</string>
-    <string name="widget_description">Esta semana, este mes, tu saldo y tus ahorros</string>
-    <string name="quick_widget_label">Gasto rápido</string>
-    <string name="quick_widget_description">Registra un gasto con un toque</string>
-    <string name="quick_widget_action">+ Registrar gasto</string>
-    <string name="quick_widget_left">Te quedan %1$s esta semana</string>
+    <string name="widget_label">SuperSave</string>
+    <string name="widget_description">Esta semana, este mes y tus ahorros</string>
+    <string name="widget_month">Mes</string>
+    <string name="widget_week_left">Te quedan %1$s esta semana</string>
 
     <string name="extra_title">Dinero extra</string>
     <string name="extra_body">Dinero que llegó fuera de tus fechas de siempre: un regalo, un trabajo extra, un reembolso.</string>
@@ -158,7 +152,6 @@
     <string name="left_month_short">Este mes</string>
     <string name="savings_short">Ahorros</string>
     <string name="payday_badge">¡Esta semana es día de pago!</string>
-    <string name="payment_due_badge">Pago esta semana: %1$s</string>
 
     <!-- Rediseño: componentes compartidos -->
     <string name="meter_left">Queda</string>
@@ -214,7 +207,6 @@
     <string name="budget_from_last_week_up">%1$s más gracias a la semana pasada</string>
     <string name="budget_from_last_week_down">%1$s menos por la semana pasada</string>
     <string name="budget_paid_from_savings">Tus ahorros pagaron otros %1$s.</string>
-    <string name="budget_three_parts">Presupuesto %1$s · gastado %2$s · repartido %3$s</string>
     <string name="home_per_day">Son unos %1$s al día hasta el %2$s.</string>
     <string name="home_last_day">Es para hoy.</string>
     <string name="home_all_used">Ya usaste todo el presupuesto de esta semana.</string>

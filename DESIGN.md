@@ -222,7 +222,7 @@ like every other division in the app (D26, Diego). Messages are informative,
 never scolding (D6).
 
 On screen it's called **"Check & record an expense"** (Diego asked for a name that
-says it does both), and there's a quick-expense widget that opens it directly.
+says it does both), and the widget's plus opens it directly (D44).
 
 ### D30. Fixed payments and incomes are recorded when the app calculates (Claude, to confirm)
 Instead of a WorkManager job, every time the app or the widget calculates, each
@@ -247,8 +247,7 @@ the rest of the month, as of today, this week included; D25), **balance** (what
 the app thinks is in the account, D14) and **saved** (the savings bucket, D24).
 The expense screen shows a smaller version (this week, this month, balance) that
 updates as the amount is typed. The summary widget shows the same numbers and
-opens the app when tapped. It adapts to its size, from 2×1 (only this week) up to
-4×3 (everything, plus the D13 badge).
+opens the app when tapped. It adapts to its size (now D44).
 
 ### D33. Month close moves savings automatically (Claude, to confirm; follows D9, D21, D24)
 Found by Diego: the savings goal was set aside during the month but never saved,
@@ -283,7 +282,7 @@ Tap a line to adjust it:
 - **Corrections and moves to savings** are shown but can't be changed: they change
   frozen budgets and savings (D18, D33).
 
-The widgets also redraw once a day just after midnight (WorkManager), so a new
+The widget also redraws once a day just after midnight (WorkManager), so a new
 week shows up on the home screen without opening the app.
 
 ### D35. Expenses can be dated earlier in the month (Diego asked; limit by Claude)
@@ -389,7 +388,7 @@ money over. They respect Android's "remove animations" setting.
   color in the activity log: a red line for every coffee would scold (D6).
 - **The meter is a fuel gauge:** what's left sits on the left and drains as costs use it.
 - The month review's "+$120" flourish plays once. On home, D43's indicator replaced it. The same gain is always written in words too.
-- Widgets take the same colors: their background is green, amber or red with the week.
+- The widget takes the same colors (D44).
 - Colors live in `ui/theme/Color.kt`; `PaletteTest` checks that text stays readable
   (contrast 4.5:1 for text, 3:1 for bars and icons), in light and dark.
 
@@ -416,6 +415,20 @@ the number keeps its own color.
 - The savings screen of D40 keeps the three blocks: savings turn red and stay red, and go
   back to blue without a difference when backing out.
 - With "remove animations" the numbers jump, and the difference shows and goes without fading.
+
+### D44. One widget that adapts to its size (Diego)
+Replaces the widget layouts of D32 and the quick-expense widget of D29. It looks like home's
+blocks, and shows as much as fits:
+- **1×1:** what's left this week, on one line as large as fits, and a plus button.
+- **2×1 and wider, one row:** also a thick bar.
+- **Two rows or more:** also the month with a small bar, and savings in blue without one.
+- The week's background is green, amber or red, like on home.
+- The plus is the same as on home and goes straight to Record a cost. Anywhere else opens home.
+- No cents, always rounded down (-$120.50 shows -$121), so a widget never shows more than there is.
+- Bars show what's left, without splitting what was spent. When over, the red part is how much over.
+- No change indicators or animations (D43) here.
+- The launcher sizes the numbers itself (an autosizing TextView, which Glance's Text can't do), so
+  they're never cut off. `WidgetShotsTest` draws it at many sizes and checks it.
 
 ### Testing without a phone
 `gradlew testDebugUnitTest` also draws the screens on the computer (Robolectric and

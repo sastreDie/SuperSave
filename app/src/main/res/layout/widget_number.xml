@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An amount in a widget. The launcher itself picks the biggest size that fits on one
+     line, so a number is never cut off, whatever size the widget really gets. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_number"
+    style="@style/WidgetNumber"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Summary widget (D32): 4x2 by default; resizable from 2x1 (only this week) up to 4x3. -->
+<!-- The widget (D44): 4x2 by default; resizable from 1x1 (only the week and the plus) up to 4x3. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="100dp"
+    android:minResizeWidth="40dp"
     android:minResizeHeight="40dp"
     android:maxResizeWidth="420dp"
     android:maxResizeHeight="330dp"

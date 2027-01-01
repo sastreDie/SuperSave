@@ -68,13 +68,9 @@
 
     <!-- Home -->
     <string name="home_week">%1$s – %2$s</string>
-    <string name="home_budget_spent">Budget %1$s · spent %2$s</string>
     <string name="expense_button">Record a cost</string>
     <string name="extra_button">Extra money</string>
     <string name="stat_week_short">This week</string>
-    <string name="stat_month">Left this month</string>
-    <string name="stat_balance">Balance</string>
-    <string name="stat_saved">Saved</string>
     <string name="activity_title">Activity</string>
     <string name="activity_empty">Nothing in the last month yet.</string>
     <string name="activity_show_older">Show older</string>
@@ -143,12 +139,10 @@
     <string name="activity_starting">Starting money</string>
 
     <!-- Widget picker -->
-    <string name="widget_label">SuperSave summary</string>
-    <string name="widget_description">This week, this month, your balance and savings</string>
-    <string name="quick_widget_label">Quick expense</string>
-    <string name="quick_widget_description">Record an expense in one tap</string>
-    <string name="quick_widget_action">+ Record expense</string>
-    <string name="quick_widget_left">%1$s left this week</string>
+    <string name="widget_label">SuperSave</string>
+    <string name="widget_description">This week, this month and your savings</string>
+    <string name="widget_month">Month</string>
+    <string name="widget_week_left">%1$s left this week</string>
 
     <!-- Extra money (D31) -->
     <string name="extra_title">Extra money</string>
@@ -168,7 +162,6 @@
     <string name="left_month_short">Month left</string>
     <string name="savings_short">Savings</string>
     <string name="payday_badge">Pay day this week!</string>
-    <string name="payment_due_badge">Payment due this week: %1$s</string>
 
     <!-- Redesign: shared components -->
     <string name="meter_left">Left</string>
@@ -224,7 +217,6 @@
     <string name="budget_from_last_week_up">%1$s more thanks to last week</string>
     <string name="budget_from_last_week_down">%1$s less after last week</string>
     <string name="budget_paid_from_savings">Your savings paid another %1$s.</string>
-    <string name="budget_three_parts">Budget %1$s · spent %2$s · spread %3$s</string>
     <string name="home_per_day">That\'s about %1$s a day until %2$s.</string>
     <string name="home_last_day">That\'s for today.</string>
     <string name="home_all_used">You\'ve used all of this week\'s budget.</string>
