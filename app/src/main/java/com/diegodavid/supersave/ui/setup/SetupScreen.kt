@@ -18,6 +18,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -119,8 +120,8 @@ private fun WelcomeStep(vm: SetupViewModel) {
     )
     // D36: the easiest moment to start is right after getting paid.
     MessageBanner(stringResource(R.string.setup_payday_tip))
-    // TEMPORARY, for testing until the real screens are done.
-    QuietButton(stringResource(R.string.debug_load), { vm.loadTestData() })
+    // For testing: only in SuperSave Test.
+    if (booleanResource(R.bool.debug_tools)) QuietButton(stringResource(R.string.debug_load), { vm.loadTestData() })
 }
 
 @Composable

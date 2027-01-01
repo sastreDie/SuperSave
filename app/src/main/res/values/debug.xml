@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Test data, clearing everything and the pretend date. Only "SuperSave Test" turns them on
+         (src/sandbox), so nobody can wipe real data by accident. -->
+    <bool name="debug_tools">false</bool>
+</resources>

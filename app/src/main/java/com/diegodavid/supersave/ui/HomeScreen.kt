@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -106,7 +107,7 @@ fun HomeScreen(
             MonthPanel(home, fullGoal = settings?.monthlySavingsGoal ?: home.goal, lastDay = restOfMonth(today).end == today)
             AccountPanel(home, onExtra, onCorrect)
             ActivityLog(vm)
-            DebugTools(vm)
+            if (booleanResource(R.bool.debug_tools)) DebugTools(vm)
         }
         PrimaryButton(
             stringResource(R.string.expense_button), onExpense,
@@ -262,7 +263,7 @@ fun PanelTitle(text: String) {
     Text(text, Modifier.padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
 }
 
-/** TEMPORARY debug tools, until the app is done. */
+/** For testing: only in SuperSave Test. */
 @Composable
 private fun DebugTools(vm: MainViewModel) {
     HorizontalDivider(Modifier.padding(top = 16.dp))

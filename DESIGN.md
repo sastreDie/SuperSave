@@ -412,7 +412,8 @@ blocks, and shows as much as fits:
 `gradlew testDebugUnitTest` also draws the screens on the computer (Robolectric and
 Roborazzi) in light, dark, and Spanish with big text on a narrow phone. The pictures are
 in `app/build/screenshots`. For a real phone, `gradlew installSandbox` installs
-"SuperSave Test" next to the real app, with its own separate data.
+"SuperSave Test" next to the real app, with its own separate data. Only that one has the
+debug tools (test data, clear all data, pretend date).
 
 ---
 
