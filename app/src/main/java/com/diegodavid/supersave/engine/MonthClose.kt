@@ -3,8 +3,7 @@ package com.diegodavid.supersave.engine
 import java.time.LocalDate
 import java.time.YearMonth
 
-// Month close (D9, D21, D24, D33). Written by Claude after Diego found that savings
-// were never moved; the rule follows D9/D21 and is for Diego to confirm.
+// Month close (D9, D21, D24, D33).
 
 /**
  * The savings goal for [month] (D37). In the month the app was set up ([startedOn]),

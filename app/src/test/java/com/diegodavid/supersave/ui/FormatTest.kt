@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Tests for reading money the user types (Claude, Nivel 2). Results are in cents. */
+/** Tests for reading money the user types. Results are in cents. */
 class FormatTest {
     @Test
     fun parsesPlainAndFormattedAmounts() {

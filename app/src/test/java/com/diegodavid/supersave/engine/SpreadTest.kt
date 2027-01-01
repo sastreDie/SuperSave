@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
 
-/** Money coming in, spread over 30 days (D36). Tests by Claude. Amounts in cents. */
+/** Money coming in, spread over 30 days (D36). Amounts in cents. */
 class SpreadTest {
     private fun d(m: Int, day: Int) = LocalDate.of(2026, m, day)
     private fun week(start: LocalDate) = DateRange(start, start.plusDays(6))

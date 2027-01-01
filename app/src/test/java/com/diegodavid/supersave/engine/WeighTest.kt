@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
-/** Weigh the payment (D29) and recording what came due (D15). Tests by Claude. Amounts in cents. */
+/** Weigh the payment (D29) and recording what came due (D15). Amounts in cents. */
 class WeighTest {
 
     /** Weighs a cost on the first day of a week with [daysAfterThisWeek] days of the month after it. */

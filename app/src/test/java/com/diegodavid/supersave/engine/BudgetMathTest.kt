@@ -6,7 +6,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 
 /**
- * Tests for the budget engine (written by Claude, Nivel 2: test harness).
+ * Tests for the budget engine.
  * Each test = one example from DESIGN.md turned into a check the computer runs.
  * Run: open this file in Android Studio and click the green arrow next to the class name.
  */

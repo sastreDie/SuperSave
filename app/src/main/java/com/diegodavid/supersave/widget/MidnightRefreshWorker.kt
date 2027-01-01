@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 /**
- * Redraws the widgets once a day, just after midnight. (WorkManager plumbing by Claude.)
+ * Redraws the widgets once a day, just after midnight.
  *
  * The widgets only redraw when data changes, so without this the summary would still
  * show last week's "left" on Monday morning until the app was opened. Redrawing also

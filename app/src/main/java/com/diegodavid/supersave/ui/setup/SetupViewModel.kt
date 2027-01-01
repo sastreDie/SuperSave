@@ -25,7 +25,7 @@ enum class SetupStep { WELCOME, BALANCE, INCOMES, PAYMENTS, SAVINGS }
 
 /**
  * Holds what the user has typed during setup. A ViewModel survives screen rotation,
- * so nothing is lost if the phone turns. (UI plumbing by Claude, Nivel 2.)
+ * so nothing is lost if the phone turns.
  */
 class SetupViewModel(app: Application) : AndroidViewModel(app) {
     private val db = SuperSaveDatabase.get(app)

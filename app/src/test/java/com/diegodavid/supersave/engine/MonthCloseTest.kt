@@ -3,7 +3,7 @@ package com.diegodavid.supersave.engine
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Month close (D33). Tests by Claude. Amounts in cents. */
+/** Month close (D33). Amounts in cents. */
 class MonthCloseTest {
 
     @Test

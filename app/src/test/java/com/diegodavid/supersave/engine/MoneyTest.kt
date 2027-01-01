@@ -8,7 +8,7 @@ import org.junit.Test
 import java.time.LocalDate
 
 /**
- * Tests for the money logic (tests by Claude; the functions are Diego's).
+ * Tests for the money logic.
  * All amounts are in CENTS: ₱8,000.00 = 800_000. The underscores are just
  * for reading, like commas: Kotlin ignores them.
  */

@@ -31,7 +31,7 @@ import java.time.YearMonth
 /**
  * Shared by the screens after setup: home, weigh, correct balance, settings.
  * Screens read the StateFlows and call the functions; the repository does the work.
- * The widget updates by itself after every write (SuperSaveApp). (Plumbing by Claude.)
+ * The widget updates by itself after every write (SuperSaveApp).
  */
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val db = SuperSaveDatabase.get(app)

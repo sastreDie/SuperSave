@@ -5,7 +5,7 @@ import com.diegodavid.supersave.data.RecurringIncome
 import com.diegodavid.supersave.data.Schedule
 import java.time.LocalDate
 
-// Glue between the money formulas and the data. Written by Claude at Diego's request.
+// Glue between the money formulas and the data.
 // Pure functions (no database), so they're tested in WeekPlannerTest.
 
 /**

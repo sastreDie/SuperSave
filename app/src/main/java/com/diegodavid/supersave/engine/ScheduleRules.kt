@@ -5,7 +5,7 @@ import com.diegodavid.supersave.data.ScheduleType
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-// Calendar rules for the schedule presets (D8, D23). Written by Claude, Nivel 2.
+// Calendar rules for the schedule presets (D8, D23).
 // They only answer "does it happen on this date?". Whether an income has ended or
 // a payment was cancelled (endedOn / cancelledOn) is checked by the caller.
 

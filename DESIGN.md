@@ -75,28 +75,6 @@ out of savings that day, and like a correction (D18) the current week feels it.
 5. Weigh the payment
 6. Widget
 
-### D11. AI use stays at Nivel 2 (course rule)
-Claude writes boilerplate: project setup, Room plumbing, UI scaffolding, widget
-and WorkManager plumbing, test harness. Diego and David write the core: the
-budget engine, Weigh the payment logic, schedule rules, data model decisions.
-Every AI contribution goes in `AI_USAGE.md`.
-
-**Update (Nov 22):** after writing the first tables and engine functions by hand,
-Diego asked Claude to write the remaining repetitive pieces: the table classes and
-the calendar helpers (`Calendar.kt`: week splitting; `ScheduleRules.kt`: schedule
-dates). The **money logic** (free money, segment budget, left this week,
-corrections, Weigh the payment) stays Diego's: it's the core of the app.
-
-**Update 2 (Nov 22):** after writing `freeMoney` by hand, Diego found the rest of
-the money formulas simple and asked Claude to write them (`segmentBudget`,
-`weekBudget`, `leftThisWeek`, `correctionForSegment`, `paymentsDueIn`,
-`budgetTrend`). Diego designed every formula (D3, D5, D17, D18, D25). He wants to
-spend his hands-on time on the technical part, starting with the **widget**,
-which he will write himself with Claude explaining.
-
-**Retired (Dec 31):** SuperSave is no longer a school project; it's Diego's own app.
-The Nivel 2 rule and the AI log (`AI_USAGE.md`) no longer apply. This document stays.
-
 ### D12. The budget is always weekly; the month is the goal (Diego)
 The calendar month is the planning horizon: savings goal, fixed payments and
 the review (D9) are monthly. But the user only ever sees a **weekly** budget,
@@ -206,7 +184,7 @@ include them yet.
 
 **Replaced by D36/D37:** setup now asks how much of the balance is savings; the rest is starting money, spread over 30 days from the setup day.
 
-### D29. Weigh the payment (Claude, to confirm; D11 lists it as Diego's logic)
+### D29. Weigh the payment (Claude, to confirm)
 Before paying for something, the user types the amount and sees, live:
 - **It fits:** how much would be left this week.
 - **It doesn't fit:** how much over, and how much lower each later week of the

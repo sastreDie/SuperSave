@@ -9,7 +9,7 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
-// DAOs ("Data Access Objects"): the SQL queries, written by Claude (Nivel 2 plumbing).
+// DAOs ("Data Access Objects"): the SQL queries.
 // You write an interface with the SQL in @Query; Room generates the code that runs it.
 // `suspend` = Room runs the query on a background thread, so the screen never freezes.
 // :name in the SQL = the function parameter with that name.

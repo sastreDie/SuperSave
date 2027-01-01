@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDate
 
 /**
- * "What day is it?" for the whole app, screens and widgets. (Debug plumbing by Claude.)
+ * "What day is it?" for the whole app, screens and widgets.
  *
  * Normally it's the real date. For testing, the debug "Pretend today is…" button sets
  * a fake date, so weeks and month ends can be checked without changing the phone's

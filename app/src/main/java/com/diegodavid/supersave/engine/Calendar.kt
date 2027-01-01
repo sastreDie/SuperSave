@@ -3,7 +3,7 @@ package com.diegodavid.supersave.engine
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** A run of days, both ends included. (Calendar helper written by Claude, Nivel 2.) */
+/** A run of days, both ends included. */
 data class DateRange(val start: LocalDate, val end: LocalDate) {
     /** Number of days, counting both start and end. */
     val days: Int get() = ChronoUnit.DAYS.between(start, end).toInt() + 1

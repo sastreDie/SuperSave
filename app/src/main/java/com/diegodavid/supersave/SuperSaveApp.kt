@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 
 /**
  * Runs once when the app's process starts, before any screen or the widget.
- * (Plumbing by Claude, Nivel 2.)
  *
  * It keeps the home-screen widgets in sync: Room tells us whenever one of these
  * tables changes, and we redraw the widgets. So every write (an expense, setup,

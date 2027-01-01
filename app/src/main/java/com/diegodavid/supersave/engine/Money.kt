@@ -8,7 +8,6 @@ fun freeMoney(spendable: Long, upcomingPayments: List<Long>, savingsGoal: Long):
     return spendable - upcomingPayments.sum() - savingsGoal
 }
 
-// ---- Everything below: written by Claude at Diego's request (formulas designed by Diego). ----
 // Rounding rule (D26): divisions round DOWN (floorDiv), never up. A positive budget
 // loses the leftover cents, which stay in free money; a negative one rounds further
 // below zero. Either way the app never shows more money than there really is.

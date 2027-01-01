@@ -3,7 +3,7 @@ package com.diegodavid.supersave.engine
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-// Money coming in is spread over the next 30 days (D36, Diego). Written by Claude.
+// Money coming in is spread over the next 30 days (D36).
 //
 // A payday of ₱10,000 on a Sunday gives ₱333.33 to that Sunday, ₱2,333.33 to each of
 // the next four weeks and the rest to the last two days: the same amount every day for

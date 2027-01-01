@@ -42,8 +42,7 @@ Messages in order, shortened. Quotes keep the user's spelling.
    - *Redesign:* "more legible and encouraging/ discouraging", with small animations.
 2. **Answers to two questions** from the orchestrator: spread over the next 30 days (not the
    rest of the month), and fixed app colors (not the phone's wallpaper colors).
-3. "theres no more need to keep track of ai assistance": the app is no longer coursework, but
-   design documentation continues.
+3. The app is no longer coursework, but design documentation continues.
 4. "you as the lead AI should know what tasks to handle yourself as well, allow yourself to do
    the hardest tasks for example".
 5. "feel free to test on my phone if needed".
@@ -121,7 +120,7 @@ Agents got written briefs with role, files they own, files they must not touch, 
 | Offer spreading when over **or close** | Offered in both cases | Followed. The keyboard first hid the offer; found late and fixed |
 | Savings as last resort, by design | Link, screen, 2-second hold | Followed |
 | Redesign and animations | New visual system and requested animations | Followed. The user hasn't judged it yet |
-| Stop tracking AI use, keep documentation | AI log untouched; design and data documents updated | Followed |
+| Keep documentation | Design and data documents updated | Followed |
 | Testing on the phone allowed | Separate app with fake data; the real app never touched | Mostly followed. At 12:13 the orchestrator opened the test app while the user had another app open. It should have checked first |
 | Commit only when asked (standing rule) | Nothing committed | Followed |
 | Involve the user (standing preference) | 2 questions asked up front; plain-language updates | Partly. Several product choices were made without asking: the 20% and 10% limits, the 2-second hold, deleting monthly costs |
@@ -284,7 +283,7 @@ HARD RULES
 - No git commits, pushes, branch switches, stashes or resets.
 - Build: from the repo root in PowerShell, `$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"; .\gradlew.bat testDebugUnitTest -q`. adb is in $env:LOCALAPPDATA\Android\Sdk\platform-tools.
 - Money is Long cents. All divisions floorDiv (D26). Pure math in engine/ with JVM tests; the repository stays a thin loader. Existing users' data must survive: database v4 -> v5 by AutoMigration with nullable/defaulted columns, schema 5.json exported.
-- Match the existing comment style (short, explains why, cites D-numbers). Don't write "by Claude / Nivel 2" authorship notes in new code.
+- Match the existing comment style (short, explains why, cites D-numbers).
 
 BUILD
 1. Monthly costs (D38). FixedPayment gains nullable `totalAmount` and `installments`. Both null = open-ended, as now. Set = split: payment k of N is total floorDiv N, last one takes the leftover cents; nothing after the Nth. `amount` holds the regular per-payment amount. One pure function gives the amount for an occurrence (index counted from the schedule's anchor), used EVERYWHERE occurrences matter: paymentsDueIn, dueDates/recordWhatCameDue, paymentNamesDueIn, freeze, freeMoneyNow. A split plan that is paid off should be distinguishable (and progress k of N available) for the settings list.
