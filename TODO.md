@@ -23,6 +23,7 @@ Lines starting with "Note" are context from the code, not part of the idea.
   - Payday this week, payment due this week: a dismiss button on each, and one to dismiss all.
   - Note: home only shows the payday one today. "Payment due" has to be added back; only the
     old widget showed it.
+- [ ] **Sideways screen:** either design the app for horizontal, or lock it so it never rotates.
 
 ## Later
 
